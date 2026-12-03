@@ -7,13 +7,13 @@
   --bg-deck: #121316;
   --bg-tile: #191b1f;
   --bg-tile-active: #201d18;
-  --line-subtle: rgba(255, 255, 255, 0.07);
-  --line-mid: rgba(255, 255, 255, 0.14);
-  --ink-primary: #eceae4;
-  --ink-secondary: #8c9099;
-  --ink-muted: #5d626c;
-  --brass: #d89648;
-  --crimson: #c84b31;
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --line-mid: rgba(255, 255, 255, 0.18);
+  --ink-primary: #f2f0ea;
+  --ink-secondary: #a6aab4;
+  --ink-muted: #787d88;
+  --brass: #ebb05a;
+  --crimson: #df4f33;
   --ink-dark: #12100d;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -90,17 +90,16 @@ select:focus-visible {
   }
 }
 
-/* Engraved Matte Anodized Top Bar (Zero boxed clutter) */
+/* Leica / Contax Top Plate Header (High-Contrast Identity + LCD Telemetry + Shutter) */
 .top-bar {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
-  background: var(--bg-deck);
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 8px;
+  background: #141519;
   border-bottom: 1px solid var(--line-subtle);
-  overflow: hidden;
   z-index: 10;
 }
 
@@ -117,7 +116,6 @@ select:focus-visible {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
 }
 
 .brand {
@@ -128,28 +126,32 @@ select:focus-visible {
 }
 
 .brand-icon {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 5px;
   display: block;
 }
 
 .brand-word {
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   color: var(--ink-primary);
 }
 
 .telemetry-strip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  background: #0b0c0f;
+  border: 1px solid rgba(255, 255, 255, 0.13);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  color: var(--ink-secondary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -157,14 +159,15 @@ select:focus-visible {
 
 .telemetry-film {
   color: var(--brass);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .telemetry-ev {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--ink-secondary);
+  gap: 5px;
+  color: #e4e2dc;
+  font-weight: 500;
 }
 
 .telemetry-ev[hidden] {
@@ -175,111 +178,114 @@ select:focus-visible {
   color: var(--ink-muted);
 }
 
-/* Clean Borderless Engraved Top Actions */
-.top-action {
-  padding: 4px 5px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  transition: color 120ms ease;
-}
-
-.top-action:hover,
-.top-action:active,
-.top-action.is-active {
-  color: var(--ink-primary);
-}
-
-.top-action.is-active {
-  color: var(--brass);
-}
-
-.top-action:disabled {
-  opacity: 0.28;
-  cursor: not-allowed;
-}
-
-.top-icon {
-  font-size: 14px;
-  padding: 4px 4px;
-}
-
-/* Signature Minimalist Leica Soft-Release Shutter Export Button */
+/* Signature Tactile Leica Soft-Release Shutter Export Button */
 .shutter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 5px;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px 0 7px;
   border-radius: var(--radius-pill);
-  background: var(--bg-tile);
-  border: 1px solid var(--line-mid);
-  font-size: 12px;
+  background: #23262d;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 13px;
   font-weight: 600;
-  color: var(--ink-primary);
+  color: #f7f5f0;
   white-space: nowrap;
-  transition: opacity 120ms ease, transform 80ms ease;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  transition: opacity 120ms ease, transform 80ms ease, background-color 120ms ease;
 }
 
 .shutter-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .shutter-btn:not(:disabled):active {
-  transform: scale(0.95);
+  transform: scale(0.96);
+  background: #2c3039;
 }
 
 .shutter-ring {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 1.5px solid #cfcdc7;
+  border: 1.5px solid #e0ded8;
   display: grid;
   place-items: center;
 }
 
 .shutter-dot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--crimson);
 }
 
-@media (max-width: 440px) {
-  .top-bar {
-    padding-left: 10px;
-    padding-right: 10px;
-    gap: 6px;
-  }
+/* Tactile High-Contrast Camera Top-Plate Command Bar (Row 2) */
+.command-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #101115;
+  border-bottom: 1px solid var(--line-subtle);
+  z-index: 9;
+}
 
-  .top-left {
-    gap: 6px;
-  }
+.cmd-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
 
-  .top-bar:has(#evMeter:not([hidden])) .brand-word {
-    display: none;
-  }
+.cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: #1c1f25;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 80ms ease;
+}
 
-  .top-right {
-    gap: 5px;
-  }
+.cmd-btn[hidden] {
+  display: none;
+}
 
-  .top-action {
-    font-size: 12px;
-    padding: 4px 3px;
-  }
+.cmd-btn svg {
+  flex: 0 0 auto;
+}
 
-  .top-icon {
-    font-size: 13px;
-    padding: 4px 3px;
-  }
+.cmd-icon-btn {
+  width: 38px;
+  padding: 0;
+}
 
-  .shutter-btn {
-    gap: 5px;
-    padding: 3px 9px 3px 4px;
-    font-size: 12px;
-  }
+.cmd-btn:not(:disabled):active {
+  transform: scale(0.96);
+  background: #282c35;
+}
+
+.cmd-btn.is-active {
+  background: rgba(235, 176, 90, 0.16);
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+.cmd-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
 }
 
 /* Buttons for Empty State & Modals */
@@ -599,7 +605,7 @@ select:focus-visible {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  height: clamp(234px, 33dvh, 294px);
+  height: clamp(216px, 30dvh, 266px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--bg-deck);
   border-top: 1px solid var(--line-subtle);
@@ -615,11 +621,11 @@ select:focus-visible {
 
 .tab-btn {
   position: relative;
-  padding: 9px 0;
-  font-size: 12.5px;
+  padding: 10px 0;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   transition: color 120ms ease;
 }
 
