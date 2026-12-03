@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>Koma Automated Self-Test (v2.0)</title>
+  <style>
+    body { background: #121315; color: #f3f4f6; font-family: ui-monospace, monospace; padding: 16px; font-size: 13px; }
+    .pass { color: #6cf79f; }
+    .fail { color: #ff6b6b; font-weight: bold; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Koma v2.0 Self-Test Suite</h1>
+  <pre id="out">Running...</pre>
+  <script type="module">
+    import { FILM_PRESETS, LIGHT_LEAKS, FONT_STYLES, normalizeCustomPreset } from '../js/presets.js';
+    import { analyzePixels, extractPalette } from '../js/analyzer.js';
+    import { buildFallbackExif, parseExifFromBuffer } from '../js/exif.js';
+    import { parseCubeLut } from '../js/lut.js';
+    import { saveDraft, loadDraft, clearDraft, saveLut, loadAllLuts, deleteLut } from '../js/draft.js';
+    import { FilmEngine } from '../js/engine.js';
+    import { STICKER_CATALOG, renderStickers, hitTestSticker } from '../js/stickers.js';
+    import { TEMPLATES, getCanvasDimensions, renderTemplate, sliceCarouselCanvas } from '../js/templates.js';
+    import { createSamplePhotos } from '../js/samples.js';
+
+    const lines = [];
+    let failed = 0;
+
+    function assert(name, cond, detail = '') {
+      if (cond) lines.push(`PASS: ${name}${detail ? ' — ' + detail : ''}`);
+      else { failed++; lines.push(`FAIL: ${name}${detail ? ' — ' + detail : ''}`); }
+    }
+
+    function makeSolidPixels(r, g, b, count = 400) {
+      const data = new Uint8ClampedArray(count * 4);
+      for (let i = 0; i < count; i++) {
+        data[i * 4] = r; data[i * 4 + 1] = g; data[i * 4 + 2] = b; data[i * 4 + 3] = 255;
+      }
+      return data;
+    }
+
+    function makeStripeCanvas(w = 240, h = 240) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      for (let x = 0; x < w; x += 6) {
+        ctx.fillStyle = (x / 6) % 2 === 0 ? '#f0f0f0' : '#181818';
+        ctx.fillRect(x, 0, 6, h);
+      }
+      return c;
+    }
+
+    function regionVariance(canvas, x, y, w, h) {
+      const data = canvas.getContext('2d').getImageData(x, y, w, h).data;
+      let sum = 0; let sumSq = 0;
+      const n = data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        sum += lum; sumSq += lum * lum;
+      }
+      const mean = sum / n;
+      return sumSq / n - mean * mean;
+    }
+
+    function buildTiffPayload() {
+      const bytes = [];
+      const push16 = (v) => { bytes.push(v & 0xff, (v >> 8) & 0xff); };
+      const push32 = (v) => { bytes.push(v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, (v >> 24) & 0xff); };
+      const pushStr = (s) => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); bytes.push(0); };
+      bytes.push(0x49, 0x49); push16(42); push32(8);
+      push16(2);
+      push16(0x0110); push16(2); push32(7); push32(38);
+      push16(0x8769); push16(4); push32(1); push32(48);
+      push32(0); pushStr('X100VI'); bytes.push(0, 0, 0);
+      push16(1); push16(0x9003); push16(2); push32(20); push32(66); push32(0);
+      pushStr('2026:05:10 14:20:00');
+      return bytes;
+    }
+
+    function buildSyntheticExifJpeg() {
+      const app1 = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...buildTiffPayload()];
+      const segLen = app1.length + 2;
+      return new Uint8Array([0xff, 0xd8, 0xff, 0xe1, (segLen >> 8) & 0xff, segLen & 0xff, ...app1, 0xff, 0xd9]).buffer;
+    }
+
+    function buildSyntheticHeicExif() {
+      // Simulates iPhone HEIC container header ("ftypheic") with embedded Exif\0\0 TIFF block
+      const prefix = [0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0x00, 0x00, 0x00, 0x00];
+      return new Uint8Array([...prefix, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...buildTiffPayload()]).buffer;
+    }
+
+    function buildSyntheticWarmCube() {
+      // Valid 2x2x2 .cube 3D LUT that strongly warms reds and shifts blues down
+      return [
+        'TITLE "Test Warm LUT"',
+        'LUT_3D_SIZE 2',
+        '0.05 0.02 0.00', // (0,0,0)
+        '1.00 0.20 0.05', // (1,0,0)
+        '0.10 0.90 0.05', // (0,1,0)
+        '1.00 0.95 0.15', // (1,1,0)
+        '0.05 0.10 0.70', // (0,0,1)
+        '1.00 0.30 0.70', // (1,0,1)
+        '0.15 0.92 0.72', // (0,1,1)
+        '1.00 0.96 0.82', // (1,1,1)
+      ].join('\n');
+    }
+
+    async function run() {
+      // 1. Auto-color
+      const dark = analyzePixels(makeSolidPixels(40, 40, 40));
+      assert('Auto-color underexposed brightens within clamp', dark.exposure > 0.25 && dark.exposure <= 0.65, `exp=${dark.exposure}`);
+      const bright = analyzePixels(makeSolidPixels(235, 235, 235));
+      assert('Auto-color overexposed darkens within clamp', bright.exposure < -0.25 && bright.exposure >= -0.55, `exp=${bright.exposure}`);
+      const yellow = analyzePixels(makeSolidPixels(180, 160, 90));
+      assert('Auto-color yellow cast cools within ±12%', yellow.wbB > yellow.wbR && yellow.wbB <= 1.12 && yellow.wbR >= 0.88);
+      const blue = analyzePixels(makeSolidPixels(90, 130, 190));
+      assert('Auto-color blue cast warms within ±12%', blue.wbR > blue.wbB && blue.wbR <= 1.12 && blue.wbB >= 0.88);
+
+      // 2. EXIF (JPEG + HEIC fallback)
+      const fb = buildFallbackExif();
+      assert('EXIF fallback builds safely', fb.hasExif === false && fb.summaryLine.includes('ISO'));
+      const nonJpeg = parseExifFromBuffer(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]).buffer);
+      assert('EXIF invalid buffer returns fallback cleanly', nonJpeg.hasExif === false);
+      const parsedJpeg = parseExifFromBuffer(buildSyntheticExifJpeg());
+      assert('EXIF JPEG parses camera & date', parsedJpeg.hasExif === true && parsedJpeg.camera === 'X100VI' && parsedJpeg.displayDate === '2026.05.10');
+      const parsedHeic = parseExifFromBuffer(buildSyntheticHeicExif());
+      assert('EXIF HEIC embedded Exif scan parses camera & date', parsedHeic.hasExif === true && parsedHeic.camera === 'X100VI' && parsedHeic.displayDate === '2026.05.10');
+
+      // 3. Custom preset schema
+      assert('Custom preset rejects null/empty name', normalizeCustomPreset(null) === null && normalizeCustomPreset({ name: '   ' }) === null);
+      const clamped = normalizeCustomPreset({ name: 'Extreme', exposure: 999, contrast: -999, blackPoint: 5, warmth: 'NaN' });
+      assert('Custom preset clamps extreme/NaN values safely', clamped !== null && clamped.exposure === 0.8 && clamped.contrast === -0.5 && clamped.blackPoint === 0.15 && clamped.warmth === 0);
+
+      // 4. .cube 3D LUT Parser & WebGL2 Trilinear Rendering
+      assert('Malformed .cube rejected safely', parseCubeLut('NOT A CUBE FILE') === null);
+      const lut = parseCubeLut(buildSyntheticWarmCube(), 'warm.cube');
+      assert('Valid .cube parsed into 2D strip RGBA texture', lut !== null && lut.size === 2 && lut.rgba.length === 2 * 2 * 2 * 4 && lut.title === 'Test Warm LUT');
+
+      const engine = new FilmEngine();
+      assert('FilmEngine initialized', engine.mode === 'webgl2' || engine.mode === '2d', `mode=${engine.mode}`);
+      const samples = createSamplePhotos();
+      const auto0 = analyzePixels(samples[0].canvas.getContext('2d').getImageData(0, 0, 100, 100).data);
+      const palette = extractPalette(samples[0].canvas, 5);
+      assert('Palette extractor produces 5 valid hex colors', palette.length === 5 && palette.every((h) => /^#[0-9a-f]{6}$/.test(h)));
+
+      // Verify 3D LUT visibly alters neutral mid-gray pixel toward warm tone (R > B)
+      const grayC = document.createElement('canvas');
+      grayC.width = 64; grayC.height = 64;
+      const gctx = grayC.getContext('2d');
+      gctx.fillStyle = '#808080'; gctx.fillRect(0, 0, 64, 64);
+      const lutOut = engine.renderToCanvas(grayC, { exposure: 0, contrast: 0, wbR: 1, wbG: 1, wbB: 1 }, FILM_PRESETS[0], {
+        autoEnabled: false, autoStrength: 0, filmStrength: 1.0, exposure: 0, warmth: 0,
+        grain: 0, vignette: 0, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0,
+      }, { maxDim: 64, lut: { id: 'test-lut', ...lut } });
+      const lutPx = lutOut.getContext('2d').getImageData(32, 32, 1, 1).data;
+      assert('3D LUT trilinear GPU render shifts mid-gray accurately', lutPx[0] > lutPx[2] + 30, `RGB=(${lutPx[0]},${lutPx[1]},${lutPx[2]})`);
+
+      // 5. All 12 presets x 4 light leaks
+      const baseCanvas = engine.renderToCanvas(samples[0].canvas, auto0, FILM_PRESETS[0], {
+        autoEnabled: true, autoStrength: 0.75, filmStrength: 0.85, exposure: 0, warmth: 0,
+        grain: 0, vignette: 0, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0,
+      }, { maxDim: 320 });
+      const basePx = baseCanvas.getContext('2d').getImageData(160, 120, 1, 1).data;
+      let nonZeroDiffs = 0;
+      for (const p of FILM_PRESETS) {
+        for (const leak of LIGHT_LEAKS) {
+          const out = engine.renderToCanvas(samples[0].canvas, auto0, p, {
+            autoEnabled: true, autoStrength: 0.75, filmStrength: 0.85, exposure: 0, warmth: 0,
+            grain: p.grain, vignette: p.vignette, halation: p.halation, leakMode: leak.id, leakStrength: 0.6,
+            blurMode: 0, blurStrength: 0,
+          }, { maxDim: 320 });
+          if (leak.id === 0 && p.id !== 'original') {
+            const px = out.getContext('2d').getImageData(160, 120, 1, 1).data;
+            if (px[0] !== basePx[0] || px[1] !== basePx[1] || px[2] !== basePx[2]) nonZeroDiffs++;
+          }
+        }
+      }
+      assert('All 12 built-in presets x 4 light leaks render cleanly', FILM_PRESETS.length === 12 && nonZeroDiffs === 11, `${nonZeroDiffs}/11`);
+
+      // 6. GPU 3-Mode Blur
+      const stripe = makeStripeCanvas(240, 240);
+      const noAuto = { exposure: 0, contrast: 0, wbR: 1, wbG: 1, wbB: 1 };
+      const baseTune = {
+        autoEnabled: false, autoStrength: 0, filmStrength: 0, exposure: 0, warmth: 0,
+        grain: 0, vignette: 0, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0.85,
+      };
+      const sharpVar = regionVariance(engine.renderToCanvas(stripe, noAuto, FILM_PRESETS[0], { ...baseTune, blurMode: 0 }, { maxDim: 240 }), 90, 90, 60, 60);
+      const glowVar = regionVariance(engine.renderToCanvas(stripe, noAuto, FILM_PRESETS[0], { ...baseTune, blurMode: 1 }, { maxDim: 240 }), 90, 90, 60, 60);
+      const depthOut = engine.renderToCanvas(stripe, noAuto, FILM_PRESETS[0], { ...baseTune, blurMode: 2 }, { maxDim: 240 });
+      const fullVar = regionVariance(engine.renderToCanvas(stripe, noAuto, FILM_PRESETS[0], { ...baseTune, blurMode: 3 }, { maxDim: 240 }), 90, 90, 60, 60);
+      assert('3-mode GPU blur behaves accurately', fullVar < sharpVar * 0.5 && regionVariance(depthOut, 100, 100, 40, 40) > regionVariance(depthOut, 4, 4, 40, 40) * 1.4 && glowVar < sharpVar);
+
+      // 7. All 16 Vector Stickers + Editable Text Box + Colors
+      const stCanvas = document.createElement('canvas');
+      stCanvas.width = 600; stCanvas.height = 600;
+      const stCtx = stCanvas.getContext('2d');
+      let stickerOk = 0;
+      for (const s of [...STICKER_CATALOG, { id: 'text-box' }]) {
+        stCtx.clearRect(0, 0, 600, 600);
+        const boxes = renderStickers(stCtx, 600, 600, [{
+          id: s.id, typeId: s.id, x: 0.5, y: 0.5, scale: 1.1, rotation: 10, customText: 'KYOTO', color: '#E89B3C',
+        }], s.id, '2026.12.03', false, 'editorial');
+        const hit = hitTestSticker(300, 300, boxes);
+        const miss = hitTestSticker(10, 10, boxes);
+        const pixels = stCtx.getImageData(200, 200, 200, 200).data;
+        let nonEmpty = 0;
+        for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 20) nonEmpty++;
+        if (hit === s.id && miss === null && nonEmpty > 40) stickerOk++;
+      }
+      assert('All 16 stickers + free text-box with custom text/color pass', stickerOk === 17, `${stickerOk}/17`);
+
+      // 8. IndexedDB Draft & LUT round-trip (clean up after!)
+      const testLutId = 'lut-selftest-tmp';
+      await saveLut({ id: testLutId, isLut: true, name: 'Tmp', size: 2, rgba: lut.rgba, swatches: lut.swatches });
+      const loadedLuts = await loadAllLuts();
+      const foundLut = loadedLuts.find((x) => x.id === testLutId);
+      await deleteLut(testLutId);
+      assert('IndexedDB LUT save/load/delete round-trip works', Boolean(foundLut && foundLut.rgba.length === 32));
+
+      const sampleBlob = await new Promise((r) => grayC.toBlob(r, 'image/jpeg', 0.8));
+      await saveDraft({ savedAt: Date.now(), photoCount: 1, photoBlobs: [sampleBlob], exifs: [fb], snapshot: '{}' });
+      const loadedDraft = await loadDraft();
+      await clearDraft();
+      assert('IndexedDB Draft save/load/clear round-trip works', Boolean(loadedDraft && loadedDraft.photoCount === 1));
+
+      // 9. All 16 Templates
+      const gradedSet = samples.map((s) => engine.renderToCanvas(s.canvas, auto0, FILM_PRESETS[1], {
+        autoEnabled: true, autoStrength: 0.75, filmStrength: 0.85, exposure: 0, warmth: 0,
+        grain: 0.12, vignette: 0.18, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0,
+      }, { maxDim: 640 }));
+      const graded6 = [gradedSet[0], gradedSet[1], gradedSet[2], gradedSet[3], gradedSet[0], gradedSet[1]];
+
+      let templatePass = 0;
+      for (const tpl of TEMPLATES) {
+        const aspects = tpl.id === 'carousel-split' ? ['4:5'] : ['4:5', '1:1', '9:16'];
+        let ok = true;
+        for (const asp of aspects) {
+          const layoutOpts = {
+            paper: 'cream', fontId: FONT_STYLES[1].id, freeFrame: 'polaroid',
+            marginScale: 75, gapScale: 80, cornerRadius: 35, duoDirection: 'horizontal',
+            boothMode: '1x4', carouselSlices: 3, caption: 'Kyoto Walk', pickedSlots: [0, 3],
+          };
+          const { w, h, slices } = getCanvasDimensions(tpl.id, asp, graded6[0], layoutOpts, false);
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const { slotRects, stickerBoxes } = renderTemplate(c.getContext('2d'), w, h, {
+            templateId: tpl.id, gradedCanvases: graded6,
+            slotTransforms: { 0: { zoom: 1.2, panX: 0.1, panY: -0.1, rotation: 12, fx: 0.38, fy: 0.35, scale: 0.62, rot: -8, z: 3 } },
+            preset: FILM_PRESETS[1], exif: samples[0].exif, palette, layoutOpts,
+            dateStampEnabled: true, selectedSlot: 0,
+            stickers: [{ id: 't1', typeId: 'text-box', x: 0.5, y: 0.8, scale: 1.0, rotation: 0, customText: 'KYOTO', color: '#FAF8F4' }],
+            selectedStickerId: null, isExport: true,
+          });
+          if (slotRects.length !== tpl.slots || stickerBoxes.length !== 1) ok = false;
+          if (tpl.id === 'carousel-split') {
+            const parts = sliceCarouselCanvas(c, slices);
+            const blob = await new Promise((r) => parts[0].toBlob(r, 'image/jpeg', 0.92));
+            if (parts.length !== 3 || !blob || blob.size < 2000) ok = false;
+          }
+        }
+        if (ok) templatePass++;
+      }
+      assert('All 16 templates + text-box + 3-slice carousel pass', TEMPLATES.length === 16 && templatePass === 16, `${templatePass}/16`);
+
+      const summary = failed === 0 ? `ALL TESTS PASSED (${lines.length}/${lines.length})` : `FAILED (${failed} failures)`;
+      document.getElementById('out').innerHTML =
+        `<div class="${failed === 0 ? 'pass' : 'fail'}">${summary}</div>\n` + lines.join('\n');
+    }
+
+    run().catch((err) => {
+      document.getElementById('out').innerHTML = `<div class="fail">CRASH: ${err.message}</div>`;
+    });
+  </script>
+</body>
+</html>

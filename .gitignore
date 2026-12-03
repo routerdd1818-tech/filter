@@ -1,0 +1,11 @@
+# Build output (generated automatically by Cloudflare Pages via scripts/build_deploy.py)
+dist/
+
+# macOS & editor artifacts
+.DS_Store
+._*
+*.swp
+.vscode/
+.idea/
+__pycache__/
+*.pyc
