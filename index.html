@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#14161A">
+  <meta name="theme-color" content="#0B0C0E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Koma">
-  <title>Koma — 底片相機自動調色與 IG 拼貼</title>
+  <title>Koma — 底片相機調色與拼貼</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./favicon.ico" sizes="any">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
@@ -16,47 +16,37 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Camera Top Titanium Plate -->
+    <!-- Minimalist Leica / Contax Engraved Top Bar -->
     <header class="top-bar">
       <div class="top-left">
         <span class="brand" aria-label="Koma">
-          <img class="brand-icon" src="./assets/icon.svg" alt="" width="24" height="24">
+          <img class="brand-icon" src="./assets/icon.svg" alt="" width="20" height="20">
           <span class="brand-word">KOMA</span>
         </span>
-        <div class="lcd-display" aria-live="polite" title="目前底片與狀態">
-          <span class="lcd-dot" aria-hidden="true"></span>
-          <span id="lcdFilmText" class="lcd-text">SORA 100</span>
-        </div>
+        <span class="telemetry-strip" aria-live="polite">
+          <span id="lcdFilmText" class="telemetry-film">SORA 100</span>
+          <span id="evMeter" class="telemetry-ev" hidden>
+            <span class="telemetry-sep">·</span>
+            <span id="evReadout">0.0</span>
+            <span id="evNeedle" class="sr-only"></span>
+          </span>
+        </span>
       </div>
       <div class="top-right">
-        <button id="btnUndo" class="hw-btn hw-btn-icon" type="button" title="復原 (Cmd+Z)" disabled hidden>↶</button>
-        <button id="btnRedo" class="hw-btn hw-btn-icon" type="button" title="重做 (Cmd+Shift+Z)" disabled hidden>↷</button>
-        <button id="btnCameraShoot" class="hw-btn" type="button" title="直接拍照">拍照</button>
-        <button id="btnPickPhotos" class="hw-btn" type="button" title="從相簿選取 1～12 張">相簿</button>
-        <button id="btnCompare" class="hw-btn hw-btn-accent" type="button" hidden>對比</button>
+        <button id="btnUndo" class="top-action top-icon" type="button" title="復原 (Cmd+Z)" disabled hidden>↶</button>
+        <button id="btnRedo" class="top-action top-icon" type="button" title="重做 (Cmd+Shift+Z)" disabled hidden>↷</button>
+        <button id="btnCameraShoot" class="top-action" type="button" title="直接拍照">拍</button>
+        <button id="btnPickPhotos" class="top-action" type="button" title="從相簿選取 1～12 張">相簿</button>
+        <button id="btnCompare" class="top-action" type="button" hidden>對比</button>
+        <button id="btnExport" class="shutter-btn" type="button" disabled title="高畫質沖印匯出">
+          <span class="shutter-ring" aria-hidden="true"><span class="shutter-dot"></span></span>
+          <span>匯出</span>
+        </button>
       </div>
     </header>
 
-    <!-- Optical Viewfinder Stage -->
+    <!-- Serene Optical Viewfinder Stage -->
     <main class="stage" id="stage">
-      <!-- Live Camera Exposure Scale Meter -->
-      <div id="evMeter" class="ev-meter" hidden>
-        <span class="ev-tag">EV</span>
-        <div class="ev-scale">
-          <span class="ev-tick major"><i>-2</i></span>
-          <span class="ev-tick"></span>
-          <span class="ev-tick major"><i>-1</i></span>
-          <span class="ev-tick"></span>
-          <span class="ev-tick center"><i>0</i></span>
-          <span class="ev-tick"></span>
-          <span class="ev-tick major"><i>+1</i></span>
-          <span class="ev-tick"></span>
-          <span class="ev-tick major"><i>+2</i></span>
-          <span id="evNeedle" class="ev-needle" style="left: 50%"></span>
-        </div>
-        <span id="evReadout" class="ev-readout">0.0</span>
-      </div>
-
       <div class="stage-canvas-wrap" id="canvasWrap" hidden>
         <div class="viewfinder-frame">
           <span class="vf-bracket tl" aria-hidden="true"></span>
@@ -65,13 +55,13 @@
           <span class="vf-bracket br" aria-hidden="true"></span>
           <canvas id="stageCanvas"></canvas>
           <div id="shutterCurtain" class="shutter-curtain" aria-hidden="true"></div>
-          <div id="stageBadge" class="stage-badge" hidden>RAW 原圖</div>
+          <div id="stageBadge" class="stage-badge" hidden>RAW</div>
         </div>
       </div>
 
-      <!-- Slot / Sticker contextual toolbar (in-flow below viewfinder) -->
+      <!-- Quiet Hairline Rangefinder HUD Strip (in-flow below viewfinder) -->
       <div id="slotBar" class="slot-bar" hidden>
-        <span id="slotLabel" class="slot-label">格位 1</span>
+        <span id="slotLabel" class="slot-label">圖 1</span>
         <div class="slot-actions">
           <button id="btnSlotReplace" class="slot-btn" type="button">換圖</button>
           <button id="btnSlotZoomOut" class="slot-btn" type="button" aria-label="縮小">−</button>
@@ -85,12 +75,12 @@
         </div>
       </div>
 
-      <!-- Optical Rangefinder Ready Screen (Empty State) -->
+      <!-- Minimal Rangefinder Ready Screen -->
       <section id="emptyState" class="empty-state" aria-label="開始拍攝或匯入照片">
         <div id="draftBanner" class="draft-banner" hidden>
           <span id="draftBannerText" class="draft-text">發現上次未完成草稿</span>
           <div class="draft-actions">
-            <button id="btnRestoreDraft" class="pill-btn is-active" type="button">恢復草稿</button>
+            <button id="btnRestoreDraft" class="pill-btn is-active" type="button">恢復</button>
             <button id="btnClearDraftBanner" class="pill-btn" type="button">清除</button>
           </div>
         </div>
@@ -102,50 +92,30 @@
             <span class="vf-corner br"></span>
             <span class="vf-prism"></span>
           </div>
-          <p class="empty-telemetry">AF-S · AUTO AE · 35MM FILM LAB</p>
+          <p class="empty-telemetry">35MM FILM LAB · LOCAL GPU</p>
           <h1 class="empty-title">裝入照片，直出底片色調</h1>
-          <p class="empty-desc">純本機 GPU 顯影不傳雲端。直接拍照或挑 1～12 張套用底片、拼貼與整批輸出。</p>
+          <p class="empty-desc">照片留在手機本地不傳雲端。支援 1～12 張自動調色、拼貼與整批輸出。</p>
           <div class="empty-actions">
             <div class="empty-btn-row">
-              <button id="btnEmptyShoot" class="btn-camera-primary" type="button">直接拍照</button>
-              <button id="btnEmptyPick" class="btn-camera-silver" type="button">相簿選圖</button>
+              <button id="btnEmptyShoot" class="btn-solid-accent" type="button">直接拍照</button>
+              <button id="btnEmptyPick" class="btn-outline" type="button">相簿選圖</button>
             </div>
-            <button id="btnLoadSamples" class="btn-subtle" type="button">載入示範照片試色</button>
+            <button id="btnLoadSamples" class="btn-quiet" type="button">載入示範底片試色</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Tactile Camera Control Deck (Leatherette + Mode Bar + Shutter Release) -->
+    <!-- Minimalist Matte Camera Deck -->
     <section class="workbench" aria-label="相機控制機背">
-      <div class="deck-header">
-        <nav class="tab-bar" role="tablist" aria-label="模式撥盤">
-          <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="film" type="button">
-            <span class="tab-code">FILM</span>
-            <span class="tab-zh">底片</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tune" type="button">
-            <span class="tab-code">DIAL</span>
-            <span class="tab-zh">撥盤</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="layout" type="button">
-            <span class="tab-code">PRINT</span>
-            <span class="tab-zh">拼貼</span>
-          </button>
-          <button class="tab-btn" role="tab" aria-selected="false" data-tab="sticker" type="button">
-            <span class="tab-code">STICK</span>
-            <span class="tab-zh">貼圖</span>
-          </button>
-        </nav>
+      <nav class="tab-bar" role="tablist" aria-label="模式撥盤">
+        <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="film" type="button">底片</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tune" type="button">撥盤</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="layout" type="button">拼貼</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="sticker" type="button">貼圖</button>
+      </nav>
 
-        <!-- Tactile Soft-Release Shutter / Export Button -->
-        <button id="btnExport" class="shutter-export-btn" type="button" disabled title="高畫質沖印匯出">
-          <span class="shutter-cap" aria-hidden="true"></span>
-          <span class="shutter-label">匯出</span>
-        </button>
-      </div>
-
-      <!-- Tab 1: Film Magazine & Custom Built-in Presets -->
+      <!-- Tab 1: Film Magazine & Custom Built-in Presets / 3D LUT -->
       <div class="tab-panel is-active" id="panel-film" role="tabpanel">
         <div class="quick-controls">
           <button id="btnAutoToggle" class="pill-toggle is-active" type="button" aria-pressed="true">
@@ -157,13 +127,13 @@
             <input id="sliderFilmStrength" type="range" min="0" max="100" value="85">
             <span id="valFilmStrength" class="mono-val">85</span>
           </div>
-          <button id="btnNewPreset" class="pill-action" type="button" title="新增或建立自訂底片設定檔">＋建檔</button>
-          <button id="btnImportPreset" class="pill-action" type="button" title="匯入 .json 底片檔或 .cube 3D LUT">匯入LUT</button>
+          <button id="btnNewPreset" class="text-chip" type="button" title="新增或建立自訂底片設定檔">＋建檔</button>
+          <button id="btnImportPreset" class="text-chip" type="button" title="匯入 .json 底片檔或 .cube 3D LUT">匯入LUT</button>
         </div>
         <div id="presetStrip" class="h-strip preset-strip" aria-label="底片膠捲與自訂檔"></div>
       </div>
 
-      <!-- Tab 2: Camera Knurled Dials, Lens Blur, Light Leak & Date Stamp -->
+      <!-- Tab 2: Camera Dials, Lens Blur, Light Leak & Date Stamp -->
       <div class="tab-panel" id="panel-tune" role="tabpanel" hidden>
         <div class="tune-scroll">
           <div class="slider-grid">
@@ -183,17 +153,17 @@
               <span id="valWarmth" class="mono-val">0</span>
             </div>
             <div class="slider-row">
-              <label for="sliderGrain">銀鹽微粒</label>
+              <label for="sliderGrain">微粒</label>
               <input id="sliderGrain" type="range" min="0" max="100" value="20">
               <span id="valGrain" class="mono-val">20</span>
             </div>
             <div class="slider-row">
-              <label for="sliderVignette">鏡頭暗角</label>
+              <label for="sliderVignette">暗角</label>
               <input id="sliderVignette" type="range" min="0" max="100" value="18">
               <span id="valVignette" class="mono-val">18</span>
             </div>
             <div class="slider-row">
-              <label for="sliderHalation">高光紅暈</label>
+              <label for="sliderHalation">紅暈</label>
               <input id="sliderHalation" type="range" min="0" max="100" value="0">
               <span id="valHalation" class="mono-val">0</span>
             </div>
@@ -201,7 +171,7 @@
 
           <div class="tune-extra">
             <div class="extra-group">
-              <span class="extra-label">鏡頭虛化</span>
+              <span class="extra-label">虛化</span>
               <div id="blurPicker" class="pill-group"></div>
             </div>
             <div id="blurStrengthRow" class="slider-row" hidden>
@@ -211,7 +181,7 @@
             </div>
 
             <div class="extra-group">
-              <span class="extra-label">底片漏光</span>
+              <span class="extra-label">漏光</span>
               <div id="leakPicker" class="pill-group"></div>
             </div>
             <div id="leakStrengthRow" class="slider-row" hidden>
@@ -224,33 +194,32 @@
               <div class="extra-checks">
                 <label class="switch-label">
                   <input id="chkDateStamp" type="checkbox">
-                  <span>光學日期戳</span>
+                  <span>日期戳</span>
                 </label>
                 <label class="switch-label">
                   <input id="chkDraftAutoSave" type="checkbox" checked>
                   <span>草稿暫存</span>
                 </label>
               </div>
-              <button id="btnResetTune" class="btn-text" type="button">重設撥盤</button>
+              <button id="btnResetTune" class="btn-text" type="button">重設</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 3: IG Ratio, Template Adjust, Font Picker & 16 Collage / Freestyle Templates -->
+      <!-- Tab 3: IG Ratio, Template Adjust, 8 Fonts & 20 Templates -->
       <div class="tab-panel" id="panel-layout" role="tabpanel" hidden>
         <div class="layout-top">
           <div class="layout-row-1">
             <div id="aspectPicker" class="pill-group" aria-label="畫布比例"></div>
             <div class="layout-row-right">
-              <button id="btnToggleLayoutAdjust" class="pill-btn" type="button">版面微調</button>
+              <button id="btnToggleLayoutAdjust" class="pill-btn" type="button">微調</button>
               <select id="selectFont" class="font-select" aria-label="字體風格" hidden></select>
             </div>
           </div>
           <div id="layoutOptions" class="layout-options"></div>
         </div>
 
-        <!-- Expandable Template Geometry & Active Photo Size/Angle/Per-Slot Tone Controls -->
         <div id="layoutAdjustPanel" class="layout-adjust-panel" hidden>
           <div class="slider-grid">
             <div class="slider-row">
@@ -269,27 +238,27 @@
               <span id="valRadius" class="mono-val">0</span>
             </div>
             <div class="slider-row">
-              <label for="sliderPhotoSize">照片大小</label>
+              <label for="sliderPhotoSize">大小</label>
               <input id="sliderPhotoSize" type="range" min="60" max="220" value="100">
               <span id="valPhotoSize" class="mono-val">100</span>
             </div>
             <div class="slider-row">
-              <label for="sliderPhotoAngle">照片角度</label>
+              <label for="sliderPhotoAngle">角度</label>
               <input id="sliderPhotoAngle" type="range" min="-45" max="45" value="0">
               <span id="valPhotoAngle" class="mono-val">0°</span>
             </div>
             <div class="slider-row">
-              <label id="lblSlotExp" for="sliderSlotExp">單格曝光</label>
+              <label id="lblSlotExp" for="sliderSlotExp">圖1曝光</label>
               <input id="sliderSlotExp" type="range" min="-60" max="60" value="0">
               <span id="valSlotExp" class="mono-val">0</span>
             </div>
             <div class="slider-row">
-              <label id="lblSlotWarmth" for="sliderSlotWarmth">單格色溫</label>
+              <label id="lblSlotWarmth" for="sliderSlotWarmth">圖1色溫</label>
               <input id="sliderSlotWarmth" type="range" min="-50" max="50" value="0">
               <span id="valSlotWarmth" class="mono-val">0</span>
             </div>
             <div class="slider-row slider-row-end">
-              <button id="btnResetLayoutAdjust" class="btn-text" type="button">重設版面與單格</button>
+              <button id="btnResetLayoutAdjust" class="btn-text" type="button">重設版面</button>
             </div>
           </div>
         </div>
@@ -297,10 +266,10 @@
         <div id="templateStrip" class="h-strip template-strip" aria-label="拼貼與相框模板"></div>
       </div>
 
-      <!-- Tab 4: Fun Vector Stickers & Free Text Box -->
+      <!-- Tab 4: Literary Vector Stickers & Free Text Box -->
       <div class="tab-panel" id="panel-sticker" role="tabpanel" hidden>
         <div id="stickerControls" class="quick-controls sticker-controls">
-          <button id="btnAddTextBox" class="pill-action" type="button">＋加文字</button>
+          <button id="btnAddTextBox" class="text-chip" type="button">＋文字</button>
           <span id="stickerHint" class="sticker-hint">點貼圖加入，雙指可縮放旋轉</span>
           <div id="stickerActiveSliders" class="sticker-sliders" hidden>
             <div class="inline-slider">
@@ -314,18 +283,18 @@
               <span id="valStickerAngle" class="mono-val">0°</span>
             </div>
           </div>
-          <button id="btnClearStickers" class="pill-action" type="button" hidden>清空</button>
+          <button id="btnClearStickers" class="text-chip" type="button" hidden>清空</button>
         </div>
         <div id="stickerEditRow" class="sticker-edit-row" hidden>
-          <input id="inputStickerText" class="caption-input" type="text" maxlength="24" placeholder="改貼圖文字（如 KYOTO）…">
+          <input id="inputStickerText" class="caption-input" type="text" maxlength="24" placeholder="改文字（如 KYOTO）…">
           <div id="stickerColorPicker" class="sticker-colors" aria-label="貼圖與文字顏色"></div>
         </div>
-        <div id="stickerStrip" class="h-strip sticker-strip" aria-label="趣味貼圖"></div>
+        <div id="stickerStrip" class="h-strip sticker-strip" aria-label="文青貼圖"></div>
       </div>
     </section>
   </div>
 
-  <!-- Hidden file inputs (multi album, single slot, direct rear camera, preset JSON / .cube LUT) -->
+  <!-- Hidden file inputs -->
   <input id="fileInputMulti" type="file" accept="image/*" multiple hidden>
   <input id="fileInputSingle" type="file" accept="image/*" hidden>
   <input id="fileInputCamera" type="file" accept="image/*" capture="environment" hidden>
@@ -335,7 +304,7 @@
   <dialog id="exportDialog" class="modal-dialog">
     <div class="modal-head">
       <h2 id="exportTitle">暗房沖印成品</h2>
-      <button id="btnCloseExport" class="hw-btn" type="button">關閉</button>
+      <button id="btnCloseExport" class="top-action" type="button">關閉</button>
     </div>
     <div class="modal-body">
       <div id="exportModeRow" class="export-mode-row" hidden>
@@ -347,17 +316,17 @@
       <p class="export-hint">iPhone 點「分享／存相簿」後選「儲存影像」即可存入相簿；也可長按圖片直接儲存。</p>
     </div>
     <div class="modal-foot">
-      <button id="btnShareFiles" class="btn-camera-primary btn-lg" type="button">分享／存相簿</button>
-      <button id="btnDownloadFiles" class="btn-subtle btn-lg" type="button">下載 JPEG</button>
+      <button id="btnShareFiles" class="btn-solid-accent btn-lg" type="button">分享／存相簿</button>
+      <button id="btnDownloadFiles" class="btn-outline btn-lg" type="button">下載 JPEG</button>
     </div>
   </dialog>
 
-  <!-- Custom Built-In Preset Studio Dialog -->
+  <!-- Custom Preset Studio Dialog -->
   <dialog id="presetDialog" class="modal-dialog">
     <form id="presetForm" method="dialog">
       <div class="modal-head">
         <h2 id="presetDialogTitle">新增底片設定檔</h2>
-        <button id="btnClosePreset" class="hw-btn" type="button">取消</button>
+        <button id="btnClosePreset" class="top-action" type="button">取消</button>
       </div>
       <div class="modal-body preset-form-body">
         <div class="field-row-2">
@@ -393,8 +362,8 @@
         </details>
       </div>
       <div class="modal-foot">
-        <button id="btnExportPresetJson" class="btn-subtle btn-lg" type="button">匯出 JSON</button>
-        <button class="btn-camera-primary btn-lg" type="submit">儲存底片檔</button>
+        <button id="btnExportPresetJson" class="btn-outline btn-lg" type="button">匯出 JSON</button>
+        <button class="btn-solid-accent btn-lg" type="submit">儲存底片檔</button>
       </div>
     </form>
   </dialog>

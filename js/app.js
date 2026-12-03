@@ -675,7 +675,7 @@ function updateCameraTelemetry() {
   if (el.evNeedle) el.evNeedle.style.left = `${pct.toFixed(1)}%`;
   if (el.evReadout) {
     const sign = totalEv > 0.04 ? '+' : '';
-    el.evReadout.textContent = `${sign}${totalEv.toFixed(1)}`;
+    el.evReadout.textContent = `EV ${sign}${totalEv.toFixed(1)}`;
   }
 }
 

@@ -1,24 +1,24 @@
-// 16 IG Collage, Freestyle, Cinema Stack & Seamless Carousel Split Templates
+// 20 IG Collage, Editorial Zine, Museum Mat, Cinema Stack/Trio, Freestyle & Seamless Carousel Templates
 // Supports adjustable Margin / Gap / Corner Radius, Per-Slot Size & Rotation,
-// 5 Offline Fonts, and Vector Sticker Overlay.
+// 8 Designed Offline Fonts (with bespoke letter-spacing), and Literary Vector Stickers.
 
 import { FONT_STYLES } from './presets.js';
 import { renderStickers } from './stickers.js';
 
 export const ASPECT_OPTIONS = [
-  { id: '4:5', label: '4:5 IG', ratio: 4 / 5, exportW: 1600, exportH: 2000 },
-  { id: '1:1', label: '1:1 方形', ratio: 1, exportW: 1800, exportH: 1800 },
-  { id: '9:16', label: '9:16 限動', ratio: 9 / 16, exportW: 1440, exportH: 2560 },
+  { id: '4:5', label: '4:5', ratio: 4 / 5, exportW: 1600, exportH: 2000 },
+  { id: '1:1', label: '1:1', ratio: 1, exportW: 1800, exportH: 1800 },
+  { id: '9:16', label: '9:16', ratio: 9 / 16, exportW: 1440, exportH: 2560 },
   { id: 'original', label: '原圖', ratio: null, exportW: 0, exportH: 0 },
 ];
 
 export const PAPER_THEMES = {
-  white: { id: 'white', label: '純白', bg: '#F8F8F6', card: '#FFFFFF', ink: '#1F2124', muted: '#767B84', accent: '#D8832A' },
-  cream: { id: 'cream', label: '奶油米', bg: '#F1EAD9', card: '#FAF6EC', ink: '#2B251F', muted: '#80766A', accent: '#C97B35' },
-  black: { id: 'black', label: '經典黑', bg: '#151619', card: '#1C1E22', ink: '#F1F2F4', muted: '#8C929C', accent: '#E89B3C' },
-  gray: { id: 'gray', label: '莫蘭迪灰', bg: '#D6D8DC', card: '#E5E7EA', ink: '#25282D', muted: '#656B74', accent: '#C66D36' },
-  caramel: { id: 'caramel', label: '焦糖奶', bg: '#C6A98F', card: '#D8C0A9', ink: '#2B1F16', muted: '#5D4838', accent: '#7D3E1C' },
-  mist: { id: 'mist', label: '冷霧藍', bg: '#C4D2DA', card: '#DCE6EC', ink: '#1E2C36', muted: '#596F7E', accent: '#366580' },
+  white: { id: 'white', label: '純白', bg: '#F8F8F6', card: '#FFFFFF', ink: '#1E2023', muted: '#7A7F88', accent: '#B84A39' },
+  cream: { id: 'cream', label: '和紙米', bg: '#F1EAD9', card: '#FAF6EC', ink: '#2B251F', muted: '#80766A', accent: '#B84A39' },
+  black: { id: 'black', label: '暗房黑', bg: '#131417', card: '#191B1F', ink: '#F0EFEA', muted: '#8C9099', accent: '#D89648' },
+  gray: { id: 'gray', label: '冷霧灰', bg: '#D6D8DC', card: '#E5E7EA', ink: '#25282D', muted: '#656B74', accent: '#B84A39' },
+  caramel: { id: 'caramel', label: '亞麻褐', bg: '#C6A98F', card: '#D8C0A9', ink: '#2B1F16', muted: '#5D4838', accent: '#7D3E1C' },
+  mist: { id: 'mist', label: '霧青藍', bg: '#C4D2DA', card: '#DCE6EC', ink: '#1E2C36', muted: '#596F7E', accent: '#366580' },
 };
 
 export const FREE_FRAME_STYLES = [
@@ -29,22 +29,26 @@ export const FREE_FRAME_STYLES = [
 ];
 
 export const TEMPLATES = [
-  { id: 'full', name: '無框純享', slots: 1, badge: '1張', options: ['date'], icon: '<rect x="3" y="3" width="28" height="34" rx="2" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.6"/>' },
-  { id: 'freestyle', name: '自由拼貼', slots: 6, badge: '自由', options: ['paper', 'freeFrame', 'caption', 'font'], papers: ['cream', 'white', 'black', 'gray', 'mist'], icon: '<rect x="2.5" y="3" width="29" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.5 2"/><rect x="5" y="7" width="13" height="14" transform="rotate(-7 11 14)" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="1.3"/><rect x="16" y="16" width="13" height="15" transform="rotate(6 22 23)" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.3"/>' },
-  { id: 'cinema-stack', name: '電影雙格', slots: 2, badge: '2張', options: ['paper', 'caption', 'font'], papers: ['white', 'black', 'cream'], icon: '<rect x="2.5" y="3" width="29" height="34" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="5" width="25" height="14.2" fill="currentColor" opacity="0.34"/><rect x="4.5" y="20.8" width="25" height="14.2" fill="currentColor" opacity="0.34"/>' },
-  { id: 'polaroid', name: '經典拍立得', slots: 1, badge: '1張', options: ['paper', 'caption', 'font'], papers: ['white', 'cream', 'black', 'gray'], icon: '<rect x="4" y="3" width="26" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="7" y="6" width="20" height="20" fill="currentColor" opacity="0.3"/><line x1="11" y1="31" x2="23" y2="31" stroke="currentColor" stroke-width="1.4"/>' },
-  { id: 'camera-exif', name: '相機白邊', slots: 1, badge: 'EXIF', options: ['paper', 'caption', 'font'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="22" height="22" fill="currentColor" opacity="0.3"/><circle cx="8" cy="32.5" r="1.5" fill="currentColor"/><line x1="18" y1="32.5" x2="28" y2="32.5" stroke="currentColor" stroke-width="1.3"/>' },
-  { id: 'palette', name: '色票極簡', slots: 1, badge: '色票', options: ['paper', 'font'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="22" height="20" fill="currentColor" opacity="0.3"/><rect x="6" y="29" width="3.5" height="5" fill="currentColor"/><rect x="10.6" y="29" width="3.5" height="5" fill="currentColor" opacity="0.8"/><rect x="15.2" y="29" width="3.5" height="5" fill="currentColor" opacity="0.6"/><rect x="19.8" y="29" width="3.5" height="5" fill="currentColor" opacity="0.4"/><rect x="24.4" y="29" width="3.5" height="5" fill="currentColor" opacity="0.25"/>' },
-  { id: 'blur-card', name: '畫中畫浮卡', slots: 1, badge: '1張', options: ['caption', 'font'], icon: '<rect x="2" y="3" width="30" height="34" rx="2" fill="currentColor" opacity="0.15" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="8" width="20" height="20" rx="1" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="32" x2="23" y2="32" stroke="currentColor" stroke-width="1.3"/>' },
-  { id: 'viewfinder', name: '復古觀景窗', slots: 1, badge: '趣味', options: [], icon: '<rect x="3" y="4" width="28" height="32" rx="1.5" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.4"/><path d="M8 13V9h4M26 13V9h-4M8 27v4h4M26 27v4h-4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/>' },
-  { id: 'carousel-split', name: 'IG無縫輪播', slots: 1, badge: '輪播', options: ['slices'], icon: '<rect x="2" y="8" width="14" height="24" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.4"/><rect x="18" y="8" width="14" height="24" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.4"/><line x1="17" y1="5" x2="17" y2="35" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 2"/>' },
-  { id: 'split-duo', name: '雜誌雙拼', slots: 2, badge: '2張', options: ['paper', 'direction'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="4" width="13" height="32" rx="1" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.4"/><rect x="18" y="4" width="13" height="32" rx="1" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.4"/>' },
-  { id: 'polaroid-scatter', name: '雙拍立得', slots: 2, badge: '2張', options: ['paper', 'caption', 'font'], papers: ['cream', 'white', 'gray', 'black'], icon: '<g transform="rotate(-8 13 18)"><rect x="4" y="6" width="17" height="21" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.4"/></g><g transform="rotate(7 22 23)"><rect x="13" y="13" width="17" height="21" fill="currentColor" opacity="0.35" stroke="currentColor" stroke-width="1.4"/></g>' },
-  { id: 'editorial-trio', name: '一大兩小', slots: 3, badge: '3張', options: ['paper'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="4" width="28" height="17" rx="1" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="23" width="13" height="13" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.4"/><rect x="18" y="23" width="13" height="13" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.4"/>' },
-  { id: 'film-strip', name: '35mm膠捲', slots: 3, badge: '3張', options: [], icon: '<rect x="5" y="2" width="24" height="36" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9" y="5" width="16" height="8.5" fill="currentColor" opacity="0.35"/><rect x="9" y="15.7" width="16" height="8.5" fill="currentColor" opacity="0.35"/><rect x="9" y="26.4" width="16" height="8.5" fill="currentColor" opacity="0.35"/>' },
-  { id: 'washi-scrapbook', name: '膠帶手帳', slots: 3, badge: '3張', options: ['caption', 'font'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="6" y="7" width="12" height="12" transform="rotate(-4 12 13)" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/><rect x="17" y="11" width="11" height="12" transform="rotate(4 22 17)" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="23" width="15" height="10" transform="rotate(-2 16 28)" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/>' },
-  { id: 'photo-booth', name: '人生四格', slots: 4, badge: '4張', options: ['paper', 'boothMode', 'caption', 'font'], papers: ['cream', 'black', 'gray', 'caramel', 'mist'], icon: '<rect x="7" y="2" width="20" height="36" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="5" width="14" height="6.2" fill="currentColor" opacity="0.35"/><rect x="10" y="12.5" width="14" height="6.2" fill="currentColor" opacity="0.35"/><rect x="10" y="20" width="14" height="6.2" fill="currentColor" opacity="0.35"/><rect x="10" y="27.5" width="14" height="6.2" fill="currentColor" opacity="0.35"/>' },
-  { id: 'contact-sheet', name: '暗房印樣', slots: 6, badge: '6張', options: ['caption', 'font'], icon: '<rect x="2" y="3" width="30" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="7" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="19" y="7" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="5" y="17" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="19" y="17" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="5" y="27" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="19" y="27" width="10" height="7" fill="currentColor" opacity="0.3"/>' },
+  { id: 'full', name: '無框純享', slots: 1, badge: '1張', options: ['date'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.4"/>' },
+  { id: 'cinema-stack', name: '電影雙格', slots: 2, badge: '2張', options: ['paper', 'caption', 'font'], papers: ['white', 'black', 'cream'], icon: '<rect x="2.5" y="3" width="29" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="4.5" y="5" width="25" height="14.2" fill="currentColor" opacity="0.34"/><rect x="4.5" y="20.8" width="25" height="14.2" fill="currentColor" opacity="0.34"/>' },
+  { id: 'cinema-trio', name: '電影三格', slots: 3, badge: '3張', options: ['paper', 'caption', 'font'], papers: ['white', 'black', 'cream'], icon: '<rect x="2.5" y="3" width="29" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="4.5" y="5" width="25" height="9" fill="currentColor" opacity="0.34"/><rect x="4.5" y="15.5" width="25" height="9" fill="currentColor" opacity="0.34"/><rect x="4.5" y="26" width="25" height="9" fill="currentColor" opacity="0.34"/>' },
+  { id: 'zine-cover', name: '日雜封面', slots: 1, badge: '文青', options: ['paper', 'caption', 'font'], papers: ['cream', 'white', 'black'], icon: '<rect x="3" y="3" width="28" height="34" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="6" y1="8" x2="28" y2="8" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="11" width="22" height="20" fill="currentColor" opacity="0.32"/><line x1="6" y1="34" x2="18" y2="34" stroke="currentColor" stroke-width="1.1"/>' },
+  { id: 'museum-mat', name: '美術館框', slots: 1, badge: '畫廊', options: ['paper', 'caption', 'font'], papers: ['cream', 'white', 'black'], icon: '<rect x="3" y="3" width="28" height="34" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="8.5" y="9.5" width="17" height="19" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="1"/><line x1="17" y1="32.5" x2="25.5" y2="32.5" stroke="currentColor" stroke-width="1"/>' },
+  { id: 'freestyle', name: '自由拼貼', slots: 6, badge: '自由', options: ['paper', 'freeFrame', 'caption', 'font'], papers: ['cream', 'white', 'black', 'gray', 'mist'], icon: '<rect x="2.5" y="3" width="29" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2.5 2"/><rect x="5" y="7" width="13" height="14" transform="rotate(-7 11 14)" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="1.2"/><rect x="16" y="16" width="13" height="15" transform="rotate(6 22 23)" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.2"/>' },
+  { id: 'polaroid', name: '經典拍立得', slots: 1, badge: '1張', options: ['paper', 'caption', 'font'], papers: ['white', 'cream', 'black', 'gray'], icon: '<rect x="4" y="3" width="26" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7" y="6" width="20" height="20" fill="currentColor" opacity="0.3"/><line x1="11" y1="31" x2="23" y2="31" stroke="currentColor" stroke-width="1.3"/>' },
+  { id: 'camera-exif', name: '相機白邊', slots: 1, badge: 'EXIF', options: ['paper', 'caption', 'font'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="6" width="22" height="22" fill="currentColor" opacity="0.3"/><circle cx="8" cy="32.5" r="1.4" fill="currentColor"/><line x1="18" y1="32.5" x2="28" y2="32.5" stroke="currentColor" stroke-width="1.2"/>' },
+  { id: 'palette', name: '色票極簡', slots: 1, badge: '色票', options: ['paper', 'font'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="6" width="22" height="20" fill="currentColor" opacity="0.3"/><rect x="6" y="29" width="3.5" height="5" fill="currentColor"/><rect x="10.6" y="29" width="3.5" height="5" fill="currentColor" opacity="0.8"/><rect x="15.2" y="29" width="3.5" height="5" fill="currentColor" opacity="0.6"/><rect x="19.8" y="29" width="3.5" height="5" fill="currentColor" opacity="0.4"/><rect x="24.4" y="29" width="3.5" height="5" fill="currentColor" opacity="0.25"/>' },
+  { id: 'blur-card', name: '畫中畫浮卡', slots: 1, badge: '1張', options: ['caption', 'font'], icon: '<rect x="2" y="3" width="30" height="34" rx="2" fill="currentColor" opacity="0.15" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="8" width="20" height="20" rx="1" fill="currentColor" opacity="0.4" stroke="currentColor" stroke-width="1.4"/><line x1="11" y1="32" x2="23" y2="32" stroke="currentColor" stroke-width="1.2"/>' },
+  { id: 'viewfinder', name: '復古觀景窗', slots: 1, badge: '趣味', options: [], icon: '<rect x="3" y="4" width="28" height="32" rx="1.5" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.3"/><path d="M8 13V9h4M26 13V9h-4M8 27v4h4M26 27v4h-4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="1.2"/>' },
+  { id: 'carousel-split', name: 'IG無縫輪播', slots: 1, badge: '輪播', options: ['slices'], icon: '<rect x="2" y="8" width="14" height="24" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.3"/><rect x="18" y="8" width="14" height="24" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.3"/><line x1="17" y1="5" x2="17" y2="35" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>' },
+  { id: 'split-duo', name: '雜誌雙拼', slots: 2, badge: '2張', options: ['paper', 'direction'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="4" width="13" height="32" rx="1" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.3"/><rect x="18" y="4" width="13" height="32" rx="1" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.3"/>' },
+  { id: 'polaroid-scatter', name: '雙拍立得', slots: 2, badge: '2張', options: ['paper', 'caption', 'font'], papers: ['cream', 'white', 'gray', 'black'], icon: '<g transform="rotate(-8 13 18)"><rect x="4" y="6" width="17" height="21" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.3"/></g><g transform="rotate(7 22 23)"><rect x="13" y="13" width="17" height="21" fill="currentColor" opacity="0.35" stroke="currentColor" stroke-width="1.3"/></g>' },
+  { id: 'editorial-trio', name: '一大兩小', slots: 3, badge: '3張', options: ['paper'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="4" width="28" height="17" rx="1" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="23" width="13" height="13" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.3"/><rect x="18" y="23" width="13" height="13" rx="1" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.3"/>' },
+  { id: 'film-strip', name: '35mm膠捲', slots: 3, badge: '3張', options: [], icon: '<rect x="5" y="2" width="24" height="36" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="5" width="16" height="8.5" fill="currentColor" opacity="0.35"/><rect x="9" y="15.7" width="16" height="8.5" fill="currentColor" opacity="0.35"/><rect x="9" y="26.4" width="16" height="8.5" fill="currentColor" opacity="0.35"/>' },
+  { id: 'washi-scrapbook', name: '膠帶手帳', slots: 3, badge: '3張', options: ['caption', 'font'], icon: '<rect x="3" y="3" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="6" y="7" width="12" height="12" transform="rotate(-4 12 13)" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.1"/><rect x="17" y="11" width="11" height="12" transform="rotate(4 22 17)" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.1"/><rect x="9" y="23" width="15" height="10" transform="rotate(-2 16 28)" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.1"/>' },
+  { id: 'quad-grid', name: '極簡四格', slots: 4, badge: '4張', options: ['paper'], papers: ['white', 'cream', 'black'], icon: '<rect x="3" y="4" width="13" height="15" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/><rect x="18" y="4" width="13" height="15" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="21" width="13" height="15" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/><rect x="18" y="21" width="13" height="15" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.2"/>' },
+  { id: 'photo-booth', name: '人生四格', slots: 4, badge: '4張', options: ['paper', 'boothMode', 'caption', 'font'], papers: ['cream', 'black', 'gray', 'caramel', 'mist'], icon: '<rect x="7" y="2" width="20" height="36" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="10" y="5" width="14" height="6.2" fill="currentColor" opacity="0.35"/><rect x="10" y="12.5" width="14" height="6.2" fill="currentColor" opacity="0.35"/><rect x="10" y="20" width="14" height="6.2" fill="currentColor" opacity="0.35"/><rect x="10" y="27.5" width="14" height="6.2" fill="currentColor" opacity="0.35"/>' },
+  { id: 'contact-sheet', name: '暗房印樣', slots: 6, badge: '6張', options: ['caption', 'font'], icon: '<rect x="2" y="3" width="30" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="5" y="7" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="19" y="7" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="5" y="17" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="19" y="17" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="5" y="27" width="10" height="7" fill="currentColor" opacity="0.3"/><rect x="19" y="27" width="10" height="7" fill="currentColor" opacity="0.3"/>' },
 ];
 
 export function getTemplateById(id) {
@@ -67,11 +71,15 @@ export function defaultFreeItem(index, total) {
   return { fx: p.fx, fy: p.fy, scale: p.scale, rot: p.rot, z: index + 1 };
 }
 
-function buildFont(selectedFontId, fallbackId, sizePx, weight = 500) {
+function setTemplateFont(ctx, selectedFontId, fallbackId, sizePx, weight = 500) {
   const effectiveId = selectedFontId && selectedFontId !== 'auto' ? selectedFontId : fallbackId;
-  const style = FONT_STYLES.find((f) => f.id === effectiveId) || FONT_STYLES[2];
+  const style = FONT_STYLES.find((f) => f.id === effectiveId) || FONT_STYLES[0];
   const slant = style.italic ? 'italic ' : '';
-  return `${slant}${weight} ${Math.max(10, Math.round(sizePx))}px ${style.family}`;
+  const adjWeight = Math.round(weight * (style.weightMul || 1));
+  ctx.font = `${slant}${adjWeight} ${Math.max(10, Math.round(sizePx))}px ${style.family}`;
+  if ('letterSpacing' in ctx) {
+    ctx.letterSpacing = style.spacing || '0.04em';
+  }
 }
 
 export function getCanvasDimensions(templateId, aspectId, firstPhoto, layoutOpts, isExport = false) {
@@ -136,7 +144,6 @@ function drawCoverImage(ctx, img, rect, transform, radius = 0) {
   const rotDeg = transform?.rotation || 0;
   const rotRad = (rotDeg * Math.PI) / 180;
 
-  // Slightly scale up when rotated inside a fixed frame so corners stay filled cleanly
   const rotCoverage = Math.abs(Math.cos(rotRad)) + Math.abs(Math.sin(rotRad));
   const baseScale = Math.max(w / iw, h / ih) * (rotDeg !== 0 ? rotCoverage : 1);
   const zoom = Math.max(0.6, Math.min(3.0, transform?.zoom || 1));
@@ -182,6 +189,7 @@ function drawDateStamp(ctx, rect, stampText) {
   const padX = rect.w * 0.055;
   const padY = rect.h * 0.05;
   ctx.save();
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0.06em';
   ctx.font = `700 ${size}px ui-monospace, "SF Mono", Menlo, monospace`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'bottom';
@@ -235,7 +243,7 @@ function drawGreasePencilCircle(ctx, rect) {
   const cy = rect.y + rect.h / 2;
   const rx = rect.w * 0.54;
   const ry = rect.h * 0.55;
-  ctx.strokeStyle = '#E63B2E';
+  ctx.strokeStyle = '#C84432';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(4, Math.min(rect.w, rect.h) * 0.036);
@@ -275,12 +283,12 @@ export function renderTemplate(ctx, width, height, params) {
   const primaryExif = exif || { camera: 'KOMA 35MM', displayDate: '2026.12.03', stampDate: "'26 12 03", summaryLine: '35mm  f/2.0  1/250s  ISO 400' };
   const caption = (layoutOpts.caption || '').trim();
 
-  // Adjustable template geometry multipliers (50 = default 1.0x)
-  const marginMul = (layoutOpts.marginScale ?? 50) / 50; // 0x .. 2.0x
-  const gapMul = (layoutOpts.gapScale ?? 50) / 50;       // 0x .. 2.0x
+  const marginMul = (layoutOpts.marginScale ?? 50) / 50;
+  const gapMul = (layoutOpts.gapScale ?? 50) / 50;
   const userRadius = ((layoutOpts.cornerRadius ?? 0) / 100) * Math.min(width, height) * 0.065;
 
   ctx.save();
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   ctx.clearRect(0, 0, width, height);
 
   if (templateId === 'full') {
@@ -293,8 +301,163 @@ export function renderTemplate(ctx, width, height, params) {
     drawCoverImage(ctx, gradedCanvases[0], rect, slotTransforms[0], userRadius);
     if (dateStampEnabled && gradedCanvases[0]) drawDateStamp(ctx, rect, primaryExif.stampDate);
     slotRects.push(rect);
+  } else if (templateId === 'zine-cover') {
+    // Japanese independent zine / photo journal cover (Kinfolk / BRUTUS minimal print aesthetic)
+    ctx.fillStyle = theme.card;
+    ctx.fillRect(0, 0, width, height);
+    drawPaperNoise(ctx, width, height, 0.022);
+
+    const padX = width * 0.075 * Math.max(0.45, marginMul);
+    const headerH = height * 0.165;
+    const footerH = height * 0.115;
+
+    // Top issue hairline & masthead
+    ctx.strokeStyle = `${theme.ink}28`;
+    ctx.lineWidth = Math.max(1, width * 0.0014);
+    ctx.beginPath();
+    ctx.moveTo(padX, height * 0.062);
+    ctx.lineTo(width - padX, height * 0.062);
+    ctx.stroke();
+
+    ctx.fillStyle = theme.muted;
+    ctx.textBaseline = 'bottom';
+    setTemplateFont(ctx, fontId, 'mono', width * 0.019, 500);
+    ctx.textAlign = 'left';
+    ctx.fillText('ISSUE NO. 04', padX, height * 0.054);
+    ctx.textAlign = 'right';
+    ctx.fillText(primaryExif.displayDate, width - padX, height * 0.054);
+
+    // Editorial serif title
+    ctx.fillStyle = theme.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTemplateFont(ctx, fontId, 'gallery', width * 0.052, 500);
+    ctx.fillText(caption || 'KOMA JOURNAL', width / 2, height * 0.118, width - padX * 2);
+
+    const rect = {
+      index: 0,
+      x: padX,
+      y: headerH,
+      w: Math.max(40, width - padX * 2),
+      h: Math.max(40, height - headerH - footerH),
+      angle: 0,
+    };
+    drawCoverImage(ctx, gradedCanvases[0], rect, slotTransforms[0], userRadius);
+    if (dateStampEnabled && gradedCanvases[0]) drawDateStamp(ctx, rect, primaryExif.stampDate);
+    slotRects.push(rect);
+
+    // Quiet colophon footer
+    const footY = rect.y + rect.h + footerH * 0.50;
+    ctx.fillStyle = theme.muted;
+    ctx.textBaseline = 'middle';
+    setTemplateFont(ctx, fontId, 'editorial', width * 0.022, 400);
+    ctx.textAlign = 'left';
+    ctx.fillText(`Photographed on ${preset.name}`, padX, footY, (width - padX * 2) * 0.58);
+    setTemplateFont(ctx, fontId, 'mono', width * 0.019, 500);
+    ctx.textAlign = 'right';
+    ctx.fillText(primaryExif.focalLength + ' · ' + primaryExif.fNumber, width - padX, footY, (width - padX * 2) * 0.38);
+  } else if (templateId === 'museum-mat') {
+    // Wide gallery museum mat board with delicate recessed bevel cut & placard
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, width, height);
+    drawPaperNoise(ctx, width, height, 0.024);
+
+    const padX = width * 0.145 * Math.max(0.4, marginMul);
+    const padTop = height * 0.135 * Math.max(0.4, marginMul);
+    const padBot = height * 0.185 * Math.max(0.4, marginMul);
+    const rect = {
+      index: 0,
+      x: padX,
+      y: padTop,
+      w: Math.max(40, width - padX * 2),
+      h: Math.max(40, height - padTop - padBot),
+      angle: 0,
+    };
+
+    // Subtle recessed mat-board bevel shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.16)';
+    ctx.shadowBlur = width * 0.018;
+    ctx.shadowOffsetY = width * 0.004;
+    ctx.fillStyle = theme.card;
+    ctx.fillRect(rect.x - 3, rect.y - 3, rect.w + 6, rect.h + 6);
+    ctx.restore();
+
+    drawCoverImage(ctx, gradedCanvases[0], rect, slotTransforms[0], userRadius);
+    if (dateStampEnabled && gradedCanvases[0]) drawDateStamp(ctx, rect, primaryExif.stampDate);
+    slotRects.push(rect);
+
+    // Subtle beveled mat border
+    ctx.strokeStyle = `${theme.ink}22`;
+    ctx.lineWidth = Math.max(1, width * 0.0016);
+    ctx.strokeRect(rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2);
+
+    // Small gallery exhibition placard bottom-right
+    const labelY = rect.y + rect.h + padBot * 0.44;
+    ctx.fillStyle = theme.ink;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    setTemplateFont(ctx, fontId, 'editorial', width * 0.024, 500);
+    ctx.fillText(caption || `Untitled · ${preset.name}`, rect.x + rect.w, labelY, rect.w);
+
+    ctx.fillStyle = theme.muted;
+    setTemplateFont(ctx, fontId, 'mono', width * 0.017, 400);
+    ctx.fillText(`Archival Print  /  ${primaryExif.displayDate}`, rect.x + rect.w, labelY + width * 0.032, rect.w);
+  } else if (templateId === 'cinema-trio') {
+    // 3-frame vertical widescreen cinema storyboard (ultra-clean thin borders, 0px corners)
+    ctx.fillStyle = layoutOpts.paper === 'black' ? '#101114' : theme.card;
+    ctx.fillRect(0, 0, width, height);
+
+    const padX = Math.round(width * 0.022 * marginMul);
+    const gap = Math.round(Math.min(width, height) * 0.015 * gapMul);
+    const cellW = Math.max(40, width - padX * 2);
+
+    const padY = padX;
+    const cellH = Math.max(30, Math.round((height - padY * 2 - gap * 2) / 3));
+    for (let i = 0; i < 3; i++) {
+      const r = { index: i, x: padX, y: padY + i * (cellH + gap), w: cellW, h: cellH, angle: 0 };
+      drawCoverImage(ctx, gradedCanvases[i], r, slotTransforms[i], userRadius);
+      if (dateStampEnabled && i === 2 && gradedCanvases[i]) drawDateStamp(ctx, r, primaryExif.stampDate);
+      slotRects.push(r);
+    }
+
+    if (caption) {
+      const last = slotRects[2];
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowBlur = Math.max(4, width * 0.01);
+      ctx.shadowOffsetY = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      setTemplateFont(ctx, fontId, 'cinema', width * 0.030, 500);
+      ctx.fillText(caption, width / 2, last.y + last.h - cellH * 0.07, cellW * 0.88);
+      ctx.restore();
+    }
+  } else if (templateId === 'quad-grid') {
+    // Minimal clean 2x2 editorial grid (no heavy photobooth footer)
+    ctx.fillStyle = layoutOpts.paper === 'black' ? '#101114' : theme.card;
+    ctx.fillRect(0, 0, width, height);
+    const pad = Math.round(Math.min(width, height) * 0.028 * marginMul);
+    const gap = Math.round(Math.min(width, height) * 0.018 * gapMul);
+    const cellW = Math.max(30, (width - pad * 2 - gap) / 2);
+    const cellH = Math.max(30, (height - pad * 2 - gap) / 2);
+    for (let i = 0; i < 4; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const r = {
+        index: i,
+        x: pad + col * (cellW + gap),
+        y: pad + row * (cellH + gap),
+        w: cellW,
+        h: cellH,
+        angle: 0,
+      };
+      drawCoverImage(ctx, gradedCanvases[i], r, slotTransforms[i], userRadius);
+      slotRects.push(r);
+    }
+    if (dateStampEnabled && gradedCanvases[3]) drawDateStamp(ctx, slotRects[3], primaryExif.stampDate);
   } else if (templateId === 'freestyle') {
-    // Freestyle Collage Board: every photo is independently movable, resizable, rotatable, and layerable!
     ctx.fillStyle = theme.bg;
     ctx.fillRect(0, 0, width, height);
     drawPaperNoise(ctx, width, height, 0.028);
@@ -302,9 +465,8 @@ export function renderTemplate(ctx, width, height, params) {
     const frameStyle = layoutOpts.freeFrame || 'white';
     const loadedCount = gradedCanvases.filter(Boolean).length;
     const renderCount = Math.max(1, loadedCount);
-    const tapeColors = ['#D69F7E', '#8FAEA1', '#D8B979', '#B998A6', '#8DA7BE', '#C98A6B'];
+    const tapeColors = ['#CDBFA7', '#8EA396', '#D4B88B', '#B89E9A', '#8DA3B0', '#C49A7C'];
 
-    // Sort by z-index so "bring to front" works authentically
     const order = [];
     for (let i = 0; i < renderCount; i++) {
       const tr = slotTransforms[i] || {};
@@ -341,8 +503,8 @@ export function renderTemplate(ctx, width, height, params) {
 
       if (frameStyle !== 'none') {
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = width * 0.038;
+        ctx.shadowColor = 'rgba(0,0,0,0.26)';
+        ctx.shadowBlur = width * 0.036;
         ctx.shadowOffsetY = height * 0.012;
         ctx.fillStyle = frameStyle === 'polaroid' ? '#FCFBF8' : '#FFFFFF';
         roundRectPath(
@@ -351,17 +513,9 @@ export function renderTemplate(ctx, width, height, params) {
           -photoH / 2 - border,
           photoW + border * 2,
           photoH + border + chin,
-          Math.max(userRadius * 0.4, width * 0.006)
+          Math.max(userRadius * 0.4, width * 0.004)
         );
         ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = width * 0.032;
-        ctx.shadowOffsetY = height * 0.01;
-        ctx.fillStyle = 'rgba(0,0,0,0.01)';
-        ctx.fillRect(-photoW / 2, -photoH / 2, photoW, photoH);
         ctx.restore();
       }
 
@@ -372,7 +526,7 @@ export function renderTemplate(ctx, width, height, params) {
         ctx.fillStyle = '#38342F';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = buildFont(fontId, 'handwriting', photoW * 0.068, 500);
+        setTemplateFont(ctx, fontId, 'handwriting', photoW * 0.064, 500);
         ctx.fillText(primaryExif.displayDate, 0, photoH / 2 + chin * 0.52, photoW);
       } else if (frameStyle === 'tape') {
         drawWashiTape(ctx, 0, -photoH / 2 - border * 0.55, photoW * 0.44, width * 0.042, -0.05, tapeColors[item.index % tapeColors.length], item.index % 2 === 0);
@@ -395,11 +549,11 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.fillStyle = theme.ink;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.font = buildFont(fontId, 'handwriting', width * 0.036, 500);
+      setTemplateFont(ctx, fontId, 'editorial', width * 0.034, 500);
       ctx.fillText(caption, width / 2, height * 0.955, width * 0.88);
     }
   } else if (templateId === 'cinema-stack') {
-    ctx.fillStyle = layoutOpts.paper === 'black' ? '#111214' : theme.card;
+    ctx.fillStyle = layoutOpts.paper === 'black' ? '#101114' : theme.card;
     ctx.fillRect(0, 0, width, height);
 
     const padX = Math.round(width * 0.021 * marginMul);
@@ -433,7 +587,7 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.shadowOffsetY = 1;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.font = buildFont(fontId, 'editorial', width * 0.032, 500);
+      setTemplateFont(ctx, fontId, 'cinema', width * 0.030, 500);
       ctx.fillText(caption, width / 2, r1.y + r1.h - cellH * 0.055, cellW * 0.88);
       ctx.restore();
     }
@@ -448,11 +602,11 @@ export function renderTemplate(ctx, width, height, params) {
     const ch = height - cardPadY * 2;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.22)';
+    ctx.shadowColor = 'rgba(0,0,0,0.20)';
     ctx.shadowBlur = width * 0.05;
     ctx.shadowOffsetY = height * 0.014;
     ctx.fillStyle = theme.card;
-    roundRectPath(ctx, cardPadX, cardPadY, cw, ch, width * 0.012);
+    roundRectPath(ctx, cardPadX, cardPadY, cw, ch, width * 0.010);
     ctx.fill();
     ctx.restore();
 
@@ -476,11 +630,11 @@ export function renderTemplate(ctx, width, height, params) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const noteText = caption || `${preset.name}  ·  ${primaryExif.displayDate}`;
-    ctx.font = buildFont(fontId, 'handwriting', width * 0.036, 500);
+    setTemplateFont(ctx, fontId, 'handwriting', width * 0.034, 500);
     ctx.fillText(noteText, width / 2, chinCenterY - (caption ? width * 0.014 : 0), maxTextW);
     if (caption) {
       ctx.fillStyle = theme.muted;
-      ctx.font = buildFont(fontId, 'mono', width * 0.022, 500);
+      setTemplateFont(ctx, fontId, 'mono', width * 0.021, 500);
       ctx.fillText(`${preset.shortName} · ${primaryExif.displayDate}`, width / 2, chinCenterY + width * 0.032, maxTextW);
     }
   } else if (templateId === 'camera-exif') {
@@ -516,20 +670,20 @@ export function renderTemplate(ctx, width, height, params) {
     ctx.fillStyle = theme.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = buildFont(fontId, 'modern', width * 0.031, 700);
+    setTemplateFont(ctx, fontId, 'modern', width * 0.030, 700);
     ctx.fillText(caption || primaryExif.camera, leftX + dotR * 3.2, footY - width * 0.014, halfW - dotR * 3.2);
 
     ctx.fillStyle = theme.muted;
-    ctx.font = buildFont(fontId, 'mono', width * 0.021, 500);
+    setTemplateFont(ctx, fontId, 'mono', width * 0.020, 500);
     ctx.fillText(preset.filmCode, leftX, footY + width * 0.024, halfW);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.ink;
-    ctx.font = buildFont(fontId, 'mono', width * 0.024, 600);
+    setTemplateFont(ctx, fontId, 'mono', width * 0.023, 600);
     ctx.fillText(primaryExif.summaryLine, rightX, footY - width * 0.014, halfW);
 
     ctx.fillStyle = theme.muted;
-    ctx.font = buildFont(fontId, 'mono', width * 0.020, 400);
+    setTemplateFont(ctx, fontId, 'mono', width * 0.019, 400);
     ctx.fillText(primaryExif.displayDate, rightX, footY + width * 0.024, halfW);
   } else if (templateId === 'palette') {
     ctx.fillStyle = theme.card;
@@ -563,7 +717,7 @@ export function renderTemplate(ctx, width, height, params) {
     colors.forEach((hex, idx) => {
       const sx = swLeft + idx * (swatchW + gap);
       ctx.fillStyle = hex;
-      roundRectPath(ctx, sx, swatchY, swatchW, swatchH, width * 0.01);
+      roundRectPath(ctx, sx, swatchY, swatchW, swatchH, width * 0.008);
       ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.08)';
       ctx.lineWidth = 1;
@@ -572,14 +726,14 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.fillStyle = theme.muted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.font = buildFont(fontId, 'mono', width * 0.018, 500);
+      setTemplateFont(ctx, fontId, 'mono', width * 0.017, 500);
       ctx.fillText(hex.toUpperCase(), sx + swatchW / 2, swatchY + swatchH + footerH * 0.08, swatchW);
     });
 
     ctx.fillStyle = theme.muted;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.font = buildFont(fontId, 'mono', width * 0.019, 500);
+    setTemplateFont(ctx, fontId, 'mono', width * 0.018, 500);
     ctx.fillText(`${preset.filmCode}  ·  ${primaryExif.displayDate}`, swLeft + swTotalW, height - width * 0.024, swTotalW);
   } else if (templateId === 'blur-card') {
     if (gradedCanvases[0]) {
@@ -605,12 +759,12 @@ export function renderTemplate(ctx, width, height, params) {
     ctx.shadowBlur = width * 0.07;
     ctx.shadowOffsetY = height * 0.025;
     ctx.fillStyle = '#FBFBF9';
-    roundRectPath(ctx, cardX - border, cardY - border, cardW + border * 2, cardH + border * 2, Math.max(width * 0.016, userRadius));
+    roundRectPath(ctx, cardX - border, cardY - border, cardW + border * 2, cardH + border * 2, Math.max(width * 0.014, userRadius));
     ctx.fill();
     ctx.restore();
 
     const rect = { index: 0, x: cardX, y: cardY, w: cardW, h: cardH, angle: 0 };
-    drawCoverImage(ctx, gradedCanvases[0], rect, slotTransforms[0], Math.max(width * 0.006, userRadius * 0.8));
+    drawCoverImage(ctx, gradedCanvases[0], rect, slotTransforms[0], Math.max(width * 0.005, userRadius * 0.8));
     if (dateStampEnabled && gradedCanvases[0]) drawDateStamp(ctx, rect, primaryExif.stampDate);
     slotRects.push(rect);
 
@@ -618,11 +772,11 @@ export function renderTemplate(ctx, width, height, params) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = buildFont(fontId, 'modern', width * 0.032, 600);
+    setTemplateFont(ctx, fontId, 'editorial', width * 0.031, 500);
     ctx.fillText(caption || preset.name, width / 2, textY, width * 0.86);
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.66)';
-    ctx.font = buildFont(fontId, 'mono', width * 0.021, 500);
+    setTemplateFont(ctx, fontId, 'mono', width * 0.020, 500);
     ctx.fillText(`${primaryExif.summaryLine}  ·  ${primaryExif.displayDate}`, width / 2, textY + height * 0.034, width * 0.88);
   } else if (templateId === 'viewfinder') {
     const rect = { index: 0, x: 0, y: 0, w: width, h: height, angle: 0 };
@@ -706,7 +860,7 @@ export function renderTemplate(ctx, width, height, params) {
     if (!isExport) {
       ctx.save();
       const sliceW = width / slices;
-      ctx.strokeStyle = 'rgba(232, 155, 60, 0.85)';
+      ctx.strokeStyle = 'rgba(216, 150, 72, 0.85)';
       ctx.lineWidth = Math.max(2, width * 0.003);
       ctx.setLineDash([10, 8]);
       for (let i = 1; i < slices; i++) {
@@ -723,10 +877,10 @@ export function renderTemplate(ctx, width, height, params) {
       for (let i = 0; i < slices; i++) {
         const bx = sliceW * i + sliceW / 2;
         const by = height * 0.06;
-        ctx.fillStyle = 'rgba(18, 19, 21, 0.78)';
+        ctx.fillStyle = 'rgba(14, 15, 18, 0.78)';
         roundRectPath(ctx, bx - badgeFont * 1.4, by - badgeFont * 0.72, badgeFont * 2.8, badgeFont * 1.44, 999);
         ctx.fill();
-        ctx.fillStyle = '#E89B3C';
+        ctx.fillStyle = '#D89648';
         ctx.fillText(`${i + 1}/${slices}`, bx, by);
       }
       ctx.restore();
@@ -776,11 +930,11 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.rotate(finalAngle);
 
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.26)';
       ctx.shadowBlur = width * 0.045;
       ctx.shadowOffsetY = height * 0.015;
       ctx.fillStyle = '#FCFBF8';
-      roundRectPath(ctx, -cardW / 2, -cardH / 2, cardW, cardH, width * 0.009);
+      roundRectPath(ctx, -cardW / 2, -cardH / 2, cardW, cardH, width * 0.008);
       ctx.fill();
       ctx.restore();
 
@@ -797,7 +951,7 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.fillStyle = '#3A3631';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = buildFont(fontId, 'handwriting', cardW * 0.056, 500);
+      setTemplateFont(ctx, fontId, 'handwriting', cardW * 0.054, 500);
       ctx.fillText(c.label, 0, localRect.y + localRect.h + chinH * 0.52, localRect.w);
 
       ctx.restore();
@@ -862,7 +1016,7 @@ export function renderTemplate(ctx, width, height, params) {
     }
 
     ctx.save();
-    ctx.fillStyle = '#E58A32';
+    ctx.fillStyle = '#D89648';
     ctx.font = `700 ${Math.max(12, Math.round(width * 0.021))}px ui-monospace, "SF Mono", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -901,9 +1055,9 @@ export function renderTemplate(ctx, width, height, params) {
     }
 
     const items = [
-      { idx: 0, cx: width * 0.34, cy: height * 0.25, w: width * 0.48, h: height * 0.32, angle: -0.055, tapeColor: '#D69F7E', striped: true },
-      { idx: 1, cx: width * 0.68, cy: height * 0.45, w: width * 0.46, h: height * 0.31, angle: 0.06, tapeColor: '#97B1A6', striped: false },
-      { idx: 2, cx: width * 0.42, cy: height * 0.72, w: width * 0.56, h: height * 0.27, angle: -0.03, tapeColor: '#D8B979', striped: true },
+      { idx: 0, cx: width * 0.34, cy: height * 0.25, w: width * 0.48, h: height * 0.32, angle: -0.055, tapeColor: '#CDBFA7', striped: true },
+      { idx: 1, cx: width * 0.68, cy: height * 0.45, w: width * 0.46, h: height * 0.31, angle: 0.06, tapeColor: '#8EA396', striped: false },
+      { idx: 2, cx: width * 0.42, cy: height * 0.72, w: width * 0.56, h: height * 0.27, angle: -0.03, tapeColor: '#D4B88B', striped: true },
     ];
 
     for (const item of items) {
@@ -940,7 +1094,7 @@ export function renderTemplate(ctx, width, height, params) {
     ctx.fillStyle = '#4B3E31';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = buildFont(fontId, 'handwriting', width * 0.034, 500);
+    setTemplateFont(ctx, fontId, 'handwriting', width * 0.032, 500);
     ctx.fillText(caption || `Field Notes · ${primaryExif.displayDate}`, width / 2, height * 0.93, width * 0.86);
   } else if (templateId === 'photo-booth') {
     const isGrid = layoutOpts.boothMode === '2x2';
@@ -965,17 +1119,17 @@ export function renderTemplate(ctx, width, height, params) {
           h: cellH,
           angle: 0,
         };
-        drawCoverImage(ctx, gradedCanvases[i], r, slotTransforms[i], Math.max(width * 0.008, userRadius));
+        drawCoverImage(ctx, gradedCanvases[i], r, slotTransforms[i], Math.max(width * 0.006, userRadius));
         slotRects.push(r);
       }
       const footY = height - footH * 0.5;
       ctx.fillStyle = theme.ink;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = buildFont(fontId, 'modern', width * 0.034, 700);
+      setTemplateFont(ctx, fontId, 'modern', width * 0.032, 700);
       ctx.fillText(caption || 'KOMA FOUR-CUT', width / 2, footY - height * 0.012, width * 0.86);
       ctx.fillStyle = theme.muted;
-      ctx.font = buildFont(fontId, 'mono', width * 0.020, 500);
+      setTemplateFont(ctx, fontId, 'mono', width * 0.019, 500);
       ctx.fillText(`${primaryExif.displayDate}  ·  ${preset.shortName}`, width / 2, footY + height * 0.022, width * 0.86);
     } else {
       const stripW = Math.min(width * 0.62, height * 0.36);
@@ -988,7 +1142,7 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.shadowBlur = width * 0.05;
       ctx.shadowOffsetY = height * 0.015;
       ctx.fillStyle = theme.card;
-      roundRectPath(ctx, stripX, stripY, stripW, stripH, width * 0.012);
+      roundRectPath(ctx, stripX, stripY, stripW, stripH, width * 0.010);
       ctx.fill();
       ctx.restore();
 
@@ -1016,10 +1170,10 @@ export function renderTemplate(ctx, width, height, params) {
       ctx.fillStyle = theme.ink;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = buildFont(fontId, 'modern', stripW * 0.068, 700);
+      setTemplateFont(ctx, fontId, 'modern', stripW * 0.065, 700);
       ctx.fillText(caption || 'KOMA BOOTH', width / 2, footY - stripH * 0.012, cellW);
       ctx.fillStyle = theme.muted;
-      ctx.font = buildFont(fontId, 'mono', stripW * 0.044, 500);
+      setTemplateFont(ctx, fontId, 'mono', stripW * 0.042, 500);
       ctx.fillText(primaryExif.displayDate, width / 2, footY + stripH * 0.02, cellW);
     }
   } else if (templateId === 'contact-sheet') {
@@ -1032,8 +1186,8 @@ export function renderTemplate(ctx, width, height, params) {
     const gapX = width * 0.036 * Math.max(0.25, gapMul);
     const gapY = height * 0.045 * Math.max(0.45, gapMul);
 
-    ctx.fillStyle = '#E89B3C';
-    ctx.font = buildFont(fontId, 'mono', width * 0.024, 700);
+    ctx.fillStyle = '#D89648';
+    setTemplateFont(ctx, fontId, 'mono', width * 0.022, 700);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(`CONTACT SHEET  //  ${preset.filmCode}`, padX, headerH * 0.55, width * 0.62);
@@ -1083,21 +1237,19 @@ export function renderTemplate(ctx, width, height, params) {
     }
   }
 
-  // Selection outline for photo slot (only when no sticker is currently selected)
   if (!isExport && !selectedStickerId && slotRects.length > 0 && selectedSlot >= 0) {
     const sel = slotRects.find((s) => s.index === selectedSlot);
     if (sel && (slotRects.length > 1 || templateId === 'freestyle')) {
       ctx.save();
       ctx.translate(sel.x + sel.w / 2, sel.y + sel.h / 2);
       ctx.rotate(sel.angle || 0);
-      ctx.strokeStyle = '#E89B3C';
-      ctx.lineWidth = Math.max(3, width * 0.005);
+      ctx.strokeStyle = '#D89648';
+      ctx.lineWidth = Math.max(2.5, width * 0.004);
       ctx.strokeRect(-sel.w / 2, -sel.h / 2, sel.w, sel.h);
       ctx.restore();
     }
   }
 
-  // Render vector stickers & free text boxes on top of any template
   const stickerBoxes = renderStickers(
     ctx,
     width,

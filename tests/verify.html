@@ -156,7 +156,7 @@
       const lutPx = lutOut.getContext('2d').getImageData(32, 32, 1, 1).data;
       assert('3D LUT trilinear GPU render shifts mid-gray accurately', lutPx[0] > lutPx[2] + 30, `RGB=(${lutPx[0]},${lutPx[1]},${lutPx[2]})`);
 
-      // 5. All 12 presets x 4 light leaks
+      // 5. All 18 presets x 4 light leaks
       const baseCanvas = engine.renderToCanvas(samples[0].canvas, auto0, FILM_PRESETS[0], {
         autoEnabled: true, autoStrength: 0.75, filmStrength: 0.85, exposure: 0, warmth: 0,
         grain: 0, vignette: 0, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0,
@@ -176,7 +176,8 @@
           }
         }
       }
-      assert('All 12 built-in presets x 4 light leaks render cleanly', FILM_PRESETS.length === 12 && nonZeroDiffs === 11, `${nonZeroDiffs}/11`);
+      assert('All 18 built-in presets x 4 light leaks render cleanly', FILM_PRESETS.length === 18 && nonZeroDiffs === 17, `${nonZeroDiffs}/17`);
+      assert('All 8 designed typographic font styles configured', FONT_STYLES.length === 8 && FONT_STYLES.every((f) => f.id && f.family && typeof f.spacing === 'string' && typeof f.weightMul === 'number'), `${FONT_STYLES.length}/8`);
 
       // 6. GPU 3-Mode Blur
       const stripe = makeStripeCanvas(240, 240);
@@ -224,7 +225,7 @@
       await clearDraft();
       assert('IndexedDB Draft save/load/clear round-trip works', Boolean(loadedDraft && loadedDraft.photoCount === 1));
 
-      // 9. All 16 Templates
+      // 9. All 20 Templates
       const gradedSet = samples.map((s) => engine.renderToCanvas(s.canvas, auto0, FILM_PRESETS[1], {
         autoEnabled: true, autoStrength: 0.75, filmStrength: 0.85, exposure: 0, warmth: 0,
         grain: 0.12, vignette: 0.18, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0,
@@ -261,7 +262,7 @@
         }
         if (ok) templatePass++;
       }
-      assert('All 16 templates + text-box + 3-slice carousel pass', TEMPLATES.length === 16 && templatePass === 16, `${templatePass}/16`);
+      assert('All 20 templates + text-box + 3-slice carousel pass', TEMPLATES.length === 20 && templatePass === 20, `${templatePass}/20`);
 
       const summary = failed === 0 ? `ALL TESTS PASSED (${lines.length}/${lines.length})` : `FAILED (${failed} failures)`;
       document.getElementById('out').innerHTML =

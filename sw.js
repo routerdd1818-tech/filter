@@ -1,4 +1,4 @@
-const CACHE_NAME = 'koma-film-pwa-v7';
+const CACHE_NAME = 'koma-film-pwa-v9';
 const ASSETS = [
   './',
   './index.html',

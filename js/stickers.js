@@ -1,44 +1,45 @@
-// 16 Offline Procedural Vector Stickers + Free-Draggable Text Box
-// Supports custom text editing, 6 text/ink colors, and offline font styles.
+// 16 Curated Literary / Japanese Independent Zine & Stationery Vector Stickers + Free Text Box
+// Minimal fine-line ink stamps, botanical line art, hanko seal, vintage rail ticket, washi tape & poetic labels.
 
 import { FONT_STYLES } from './presets.js';
 
 export const STICKER_COLORS = [
-  { id: '#FAF8F4', name: '象牙白' },
-  { id: '#1A1C20', name: '炭黑' },
-  { id: '#E89B3C', name: '琥珀橘' },
-  { id: '#D94B38', name: '暗房紅' },
-  { id: '#7FA7B8', name: '青空藍' },
-  { id: '#E8C670', name: '復古金' },
+  { id: '#FAF6EE', name: '和紙白' },
+  { id: '#232528', name: '墨炭黑' },
+  { id: '#B84A39', name: '朱泥紅' },
+  { id: '#C9964B', name: '舊黃銅' },
+  { id: '#6B8275', name: '苔松綠' },
+  { id: '#6E8899', name: '霧青藍' },
 ];
 
 export const EDITABLE_TEXT_TYPES = new Set([
   'text-box',
   'trip-tag',
-  'nice-shot',
-  'good-day',
+  'quote-mark',
+  'hanko-seal',
   'stamp-35mm',
   'developed',
-  'analog-bar',
+  'time-stamp',
+  'good-day',
 ]);
 
 export const STICKER_CATALOG = [
-  { id: 'stamp-35mm', name: '35MM章', group: '底片', defaultText: '35MM FILM' },
-  { id: 'iso-400', name: 'ISO 400', group: '底片' },
-  { id: 'developed', name: '沖洗郵戳', group: '底片', defaultText: 'DEVELOPED' },
-  { id: 'pick-star', name: '暗房紅星', group: '底片' },
-  { id: 'rec-dot', name: 'REC 錄影', group: '底片' },
-  { id: 'analog-bar', name: '底片膠條', group: '底片', defaultText: '100% ANALOG' },
-  { id: 'tape-amber', name: '焦糖膠帶', group: '手帳' },
-  { id: 'tape-sage', name: '森綠膠帶', group: '手帳' },
-  { id: 'trip-tag', name: '旅行票根', group: '手帳', defaultText: 'TRIP LOG' },
-  { id: 'sparkles', name: '手繪星芒', group: '手帳' },
-  { id: 'crayon-heart', name: '蠟筆愛心', group: '手帳' },
-  { id: 'good-day', name: '好日圓章', group: '手帳', defaultText: 'GOOD DAY' },
-  { id: 'mini-cam', name: '底片相機', group: '趣味' },
-  { id: 'smiley', name: '復古笑臉', group: '趣味' },
-  { id: 'coffee', name: '日系咖啡', group: '趣味' },
-  { id: 'nice-shot', name: '對話氣泡', group: '趣味', defaultText: 'NICE SHOT!' },
+  { id: 'hanko-seal', name: '朱紅落款', group: '印章', defaultText: '寫真' },
+  { id: 'stamp-35mm', name: '底片橢圓章', group: '印章', defaultText: '35MM ARCHIVE' },
+  { id: 'developed', name: '暗房郵戳', group: '印章', defaultText: 'TOKYO LAB' },
+  { id: 'trip-tag', name: '復古車票', group: '旅拍', defaultText: 'KYOTO' },
+  { id: 'quote-mark', name: '文青引號', group: '文字', defaultText: '日常片刻' },
+  { id: 'time-stamp', name: '時刻標記', group: '文字', defaultText: 'PM 04:35' },
+  { id: 'good-day', name: '詩意圓章', group: '文字', defaultText: 'SLOW DAY' },
+  { id: 'botanical-leaf', name: '手繪葉枝', group: '植物' },
+  { id: 'crescent-star', name: '新月微星', group: '自然' },
+  { id: 'pour-over', name: '手沖喫茶', group: '生活' },
+  { id: 'mini-cam', name: '細線旁軸', group: '相機' },
+  { id: 'frame-no', name: '底片格碼', group: '相機' },
+  { id: 'pick-circle', name: '暗房挑片', group: '相機' },
+  { id: 'tape-linen', name: '亞麻膠帶', group: '手帳' },
+  { id: 'tape-sage', name: '霧松膠帶', group: '手帳' },
+  { id: 'sparkles', name: '微光星芒', group: '自然' },
 ];
 
 export function isEditableStickerType(typeId) {
@@ -56,11 +57,15 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function resolveStickerFont(fontId, fallbackId, sizePx, weight = 700) {
+function applyStickerFont(ctx, fontId, fallbackId, sizePx, weight = 500) {
   const eff = fontId && fontId !== 'auto' ? fontId : fallbackId;
-  const st = FONT_STYLES.find((f) => f.id === eff) || FONT_STYLES[2];
+  const st = FONT_STYLES.find((f) => f.id === eff) || FONT_STYLES[0];
   const slant = st.italic ? 'italic ' : '';
-  return `${slant}${weight} ${Math.max(10, Math.round(sizePx))}px ${st.family}`;
+  const adjW = Math.round(weight * (st.weightMul || 1));
+  ctx.font = `${slant}${adjW} ${Math.max(10, Math.round(sizePx))}px ${st.family}`;
+  if ('letterSpacing' in ctx) {
+    ctx.letterSpacing = st.spacing || '0.04em';
+  }
 }
 
 function paintStickerGraphic(ctx, st, s, dateText = '2026.12.03', fontId = 'auto') {
@@ -69,322 +74,405 @@ function paintStickerGraphic(ctx, st, s, dateText = '2026.12.03', fontId = 'auto
   const color = typeof st === 'object' && st.color ? st.color : null;
 
   ctx.save();
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   let halfW = s * 0.55;
   let halfH = s * 0.36;
 
   if (typeId === 'text-box') {
-    const label = customText || '點擊輸入文字';
-    const fontSize = Math.max(14, Math.round(s * 0.24));
-    ctx.font = resolveStickerFont(fontId, 'editorial', fontSize, 600);
-    const measured = Math.max(s * 0.65, Math.min(s * 2.4, ctx.measureText(label).width));
+    const label = customText || '靜待光影';
+    const fontSize = Math.max(14, Math.round(s * 0.23));
+    applyStickerFont(ctx, fontId, 'editorial', fontSize, 500);
+    const measured = Math.max(s * 0.65, Math.min(s * 2.5, ctx.measureText(label).width));
     halfW = measured / 2 + s * 0.14;
     halfH = fontSize * 0.72;
-    const ink = color || '#FAF8F4';
+    const ink = color || '#FAF6EE';
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = ink === '#1A1C20' ? 'rgba(255, 255, 255, 0.55)' : 'rgba(0, 0, 0, 0.68)';
-    ctx.shadowBlur = Math.max(3, s * 0.06);
+    ctx.shadowColor = ink === '#232528' ? 'rgba(255, 255, 255, 0.55)' : 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = Math.max(3, s * 0.05);
     ctx.shadowOffsetY = 1;
     ctx.fillText(label, 0, 0, halfW * 1.9);
-  } else if (typeId === 'stamp-35mm') {
-    const ink = color || '#D94B38';
-    halfW = s * 0.62;
-    halfH = s * 0.34;
+  } else if (typeId === 'hanko-seal') {
+    // Traditional vermilion square seal stamp (朱紅落款印章)
+    const ink = color || '#B84A39';
+    const label = (customText || '寫真').slice(0, 4);
+    halfW = s * 0.28;
+    halfH = s * 0.42;
     ctx.strokeStyle = ink;
-    ctx.fillStyle = `${ink}20`;
-    ctx.lineWidth = s * 0.04;
+    ctx.fillStyle = `${ink}14`;
+    ctx.lineWidth = s * 0.032;
+    roundRect(ctx, -halfW, -halfH, halfW * 2, halfH * 2, s * 0.05);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const chars = Array.from(label);
+    const fSize = chars.length <= 2 ? s * 0.24 : s * 0.16;
+    applyStickerFont(ctx, fontId, 'editorial', fSize, 600);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    const step = (halfH * 1.45) / Math.max(1, chars.length);
+    const startY = -((chars.length - 1) * step) / 2;
+    chars.forEach((ch, idx) => {
+      ctx.fillText(ch, 0, startY + idx * step);
+    });
+  } else if (typeId === 'stamp-35mm') {
+    const ink = color || '#B84A39';
+    halfW = s * 0.66;
+    halfH = s * 0.30;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = s * 0.022;
     ctx.beginPath();
     ctx.ellipse(0, 0, halfW, halfH, 0, 0, Math.PI * 2);
-    ctx.fill();
     ctx.stroke();
-    ctx.lineWidth = s * 0.016;
+    ctx.lineWidth = s * 0.011;
     ctx.beginPath();
-    ctx.ellipse(0, 0, halfW * 0.87, halfH * 0.80, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, halfW * 0.90, halfH * 0.80, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = resolveStickerFont(fontId, 'mono', s * 0.20, 800);
-    ctx.fillText(customText || '35MM FILM', 0, -s * 0.03, halfW * 1.5);
-    ctx.font = `600 ${Math.round(s * 0.10)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText('PROCESS C-41', 0, s * 0.15);
-  } else if (typeId === 'iso-400') {
-    halfW = s * 0.50;
-    halfH = s * 0.32;
-    ctx.fillStyle = '#191B20';
-    roundRect(ctx, -halfW, -halfH, halfW * 2, halfH * 2, s * 0.08);
-    ctx.fill();
-    ctx.fillStyle = color || '#E89B3C';
-    roundRect(ctx, -halfW, -halfH, halfW * 0.82, halfH * 2, s * 0.08);
-    ctx.fill();
-    ctx.fillStyle = '#18140E';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `800 ${Math.round(s * 0.17)}px -apple-system, sans-serif`;
-    ctx.fillText('ISO', -halfW * 0.58, 0);
-    ctx.fillStyle = '#F3F4F6';
-    ctx.font = `800 ${Math.round(s * 0.24)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText('400', halfW * 0.36, 0);
+    applyStickerFont(ctx, fontId, 'mono', s * 0.14, 600);
+    ctx.fillText(customText || '35MM ARCHIVE', 0, -s * 0.03, halfW * 1.55);
+    ctx.font = `500 ${Math.round(s * 0.085)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText('FINE GRAIN · C-41', 0, s * 0.12);
   } else if (typeId === 'developed') {
-    const ink = color || '#C84432';
-    halfW = s * 0.48;
-    halfH = s * 0.48;
+    // Delicate Japanese postal cancellation stamp with wavy postmark lines
+    const ink = color || '#FAF6EE';
+    halfW = s * 0.72;
+    halfH = s * 0.42;
+    const cx = -s * 0.20;
+    const r = s * 0.36;
     ctx.strokeStyle = ink;
-    ctx.fillStyle = `${ink}1c`;
-    ctx.lineWidth = s * 0.032;
+    ctx.lineWidth = s * 0.02;
     ctx.beginPath();
-    ctx.arc(0, 0, halfW, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(cx, 0, r, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.setLineDash([s * 0.04, s * 0.03]);
-    ctx.lineWidth = s * 0.015;
+    ctx.lineWidth = s * 0.012;
     ctx.beginPath();
-    ctx.arc(0, 0, halfW * 0.84, 0, Math.PI * 2);
+    ctx.moveTo(cx - r * 0.92, -r * 0.28);
+    ctx.lineTo(cx + r * 0.92, -r * 0.28);
+    ctx.moveTo(cx - r * 0.92, r * 0.28);
+    ctx.lineTo(cx + r * 0.92, r * 0.28);
     ctx.stroke();
-    ctx.setLineDash([]);
+    // Wavy cancellation lines to the right
+    for (let row = -1; row <= 1; row++) {
+      ctx.beginPath();
+      const y = row * s * 0.13;
+      ctx.moveTo(cx + r + s * 0.05, y);
+      ctx.quadraticCurveTo(cx + r + s * 0.18, y - s * 0.06, cx + r + s * 0.30, y);
+      ctx.quadraticCurveTo(cx + r + s * 0.42, y + s * 0.06, cx + r + s * 0.54, y);
+      ctx.stroke();
+    }
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = resolveStickerFont(fontId, 'mono', s * 0.125, 800);
-    ctx.fillText(customText || 'DEVELOPED', 0, -s * 0.14, halfW * 1.45);
-    ctx.font = `700 ${Math.round(s * 0.11)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText(dateText, 0, s * 0.03);
-    ctx.font = `600 ${Math.round(s * 0.09)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText('KOMA LAB', 0, s * 0.19);
-  } else if (typeId === 'pick-star') {
-    halfW = s * 0.46;
-    halfH = s * 0.46;
-    ctx.fillStyle = color || '#E23E30';
-    ctx.strokeStyle = '#FFF7F2';
-    ctx.lineWidth = s * 0.035;
+    applyStickerFont(ctx, fontId, 'mono', s * 0.095, 600);
+    ctx.fillText(customText || 'TOKYO LAB', cx, -r * 0.56, r * 1.5);
+    ctx.font = `600 ${Math.round(s * 0.095)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText(dateText, cx, 0, r * 1.6);
+    ctx.font = `500 ${Math.round(s * 0.08)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText('FILM', cx, r * 0.56);
+  } else if (typeId === 'trip-tag') {
+    // Minimalist Japanese local train stub ticket (復古車票)
+    halfW = s * 0.68;
+    halfH = s * 0.32;
+    ctx.fillStyle = '#F7F1E3';
+    ctx.shadowColor = 'rgba(0,0,0,0.22)';
+    ctx.shadowBlur = s * 0.07;
     ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 === 0 ? halfW * 0.94 : halfW * 0.44;
-      const a = (i * Math.PI) / 5 - Math.PI / 2;
-      const px = Math.cos(a) * r;
-      const py = Math.sin(a) * r;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
+    // Notched ticket ends
+    const notch = s * 0.08;
+    ctx.moveTo(-halfW, -halfH);
+    ctx.lineTo(halfW, -halfH);
+    ctx.lineTo(halfW, -notch);
+    ctx.arc(halfW, 0, notch, -Math.PI / 2, Math.PI / 2, true);
+    ctx.lineTo(halfW, halfH);
+    ctx.lineTo(-halfW, halfH);
+    ctx.lineTo(-halfW, notch);
+    ctx.arc(-halfW, 0, notch, Math.PI / 2, -Math.PI / 2, true);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-  } else if (typeId === 'rec-dot') {
-    halfW = s * 0.56;
-    halfH = s * 0.25;
-    ctx.fillStyle = 'rgba(12, 13, 16, 0.82)';
-    roundRect(ctx, -halfW, -halfH, halfW * 2, halfH * 2, s * 0.08);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = s * 0.015;
-    ctx.stroke();
-    ctx.fillStyle = '#EF3E32';
+    ctx.shadowBlur = 0;
+
+    const accent = color && color !== '#FAF6EE' ? color : '#2B3A42';
+    ctx.strokeStyle = `${accent}55`;
+    ctx.lineWidth = s * 0.014;
+    ctx.strokeRect(-halfW * 0.84, -halfH * 0.78, halfW * 1.68, halfH * 1.56);
+
+    // Perforation divider
+    ctx.setLineDash([s * 0.03, s * 0.03]);
     ctx.beginPath();
-    ctx.arc(-halfW * 0.56, 0, s * 0.11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = color || '#FFFFFF';
+    ctx.moveTo(halfW * 0.34, -halfH * 0.78);
+    ctx.lineTo(halfW * 0.34, halfH * 0.78);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = accent;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.round(s * 0.21)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText('REC', -halfW * 0.24, s * 0.01);
-  } else if (typeId === 'analog-bar') {
-    halfW = s * 0.72;
-    halfH = s * 0.22;
-    ctx.fillStyle = color || '#F2BC42';
-    ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 2);
-    ctx.fillStyle = '#18181A';
-    ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 0.24);
-    ctx.fillRect(-halfW, halfH * 0.76, halfW * 2, halfH * 0.24);
+    ctx.font = `600 ${Math.round(s * 0.085)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText('ONE WAY · 35MM', -halfW * 0.72, -halfH * 0.44);
+    applyStickerFont(ctx, fontId, 'editorial', s * 0.175, 700);
+    ctx.fillText(customText || 'KYOTO', -halfW * 0.72, s * 0.02, halfW * 0.96);
+    ctx.fillStyle = '#7C756A';
+    ctx.font = `500 ${Math.round(s * 0.085)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText(dateText, -halfW * 0.72, halfH * 0.46, halfW * 0.96);
+
+    ctx.fillStyle = accent;
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${Math.round(s * 0.11)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText('036', halfW * 0.58, -s * 0.05);
+    ctx.font = `500 ${Math.round(s * 0.075)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText('KOMA', halfW * 0.58, s * 0.11);
+  } else if (typeId === 'quote-mark') {
+    // Minimal Japanese corner-bracket quote 「 日常片刻 」
+    const ink = color || '#FAF6EE';
+    const label = customText || '日常片刻';
+    const fSize = Math.round(s * 0.19);
+    applyStickerFont(ctx, fontId, 'editorial', fSize, 500);
+    const tw = Math.max(s * 0.65, Math.min(s * 1.9, ctx.measureText(label).width));
+    halfW = tw / 2 + s * 0.22;
+    halfH = s * 0.24;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = s * 0.022;
+    const arm = s * 0.12;
+    ctx.beginPath();
+    // Top-left 「
+    ctx.moveTo(-halfW + arm, -halfH);
+    ctx.lineTo(-halfW, -halfH);
+    ctx.lineTo(-halfW, -halfH + arm);
+    // Bottom-right 」
+    ctx.moveTo(halfW - arm, halfH);
+    ctx.lineTo(halfW, halfH);
+    ctx.lineTo(halfW, halfH - arm);
+    ctx.stroke();
+    ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = resolveStickerFont(fontId, 'mono', s * 0.155, 800);
-    ctx.fillText(customText || '100% ANALOG', 0, s * 0.01, halfW * 1.8);
-  } else if (typeId === 'tape-amber' || typeId === 'tape-sage') {
-    halfW = s * 0.72;
-    halfH = s * 0.22;
-    ctx.globalAlpha = 0.78;
-    ctx.fillStyle = color || (typeId === 'tape-amber' ? '#D69F7E' : '#8FAEA1');
+    ctx.shadowColor = ink === '#232528' ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = s * 0.04;
+    ctx.fillText(label, 0, 0, tw + s * 0.1);
+  } else if (typeId === 'time-stamp') {
+    const ink = color || '#FAF6EE';
+    halfW = s * 0.62;
+    halfH = s * 0.20;
+    ctx.strokeStyle = `${ink}99`;
+    ctx.lineWidth = s * 0.015;
     ctx.beginPath();
     ctx.moveTo(-halfW, -halfH);
     ctx.lineTo(halfW, -halfH);
-    ctx.lineTo(halfW - s * 0.07, -halfH * 0.2);
-    ctx.lineTo(halfW + s * 0.02, halfH * 0.35);
-    ctx.lineTo(halfW - s * 0.05, halfH);
-    ctx.lineTo(-halfW + s * 0.04, halfH);
-    ctx.lineTo(-halfW - s * 0.02, halfH * 0.15);
-    ctx.lineTo(-halfW + s * 0.06, -halfH * 0.35);
-    ctx.closePath();
-    ctx.fill();
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-    ctx.lineWidth = s * 0.035;
-    for (let x = -halfW - s * 0.4; x < halfW + s * 0.4; x += s * 0.2) {
-      ctx.beginPath();
-      ctx.moveTo(x, -halfH);
-      ctx.lineTo(x + s * 0.16, halfH);
-      ctx.stroke();
-    }
-  } else if (typeId === 'trip-tag') {
-    halfW = s * 0.68;
-    halfH = s * 0.34;
-    ctx.fillStyle = '#FAF5E8';
-    ctx.shadowColor = 'rgba(0,0,0,0.22)';
-    ctx.shadowBlur = s * 0.08;
-    roundRect(ctx, -halfW, -halfH, halfW * 2, halfH * 2, s * 0.06);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = color && color !== '#FAF8F4' ? color : '#2F4D63';
-    roundRect(ctx, -halfW, -halfH, halfW * 2, halfH * 0.62, s * 0.06);
-    ctx.fill();
-    ctx.fillStyle = '#FAF5E8';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.round(s * 0.12)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText('BOARDING PASS', -halfW * 0.84, -halfH * 0.68);
-    ctx.fillStyle = '#232830';
-    ctx.font = resolveStickerFont(fontId, 'modern', s * 0.165, 800);
-    ctx.fillText(customText || 'TRIP LOG', -halfW * 0.84, halfH * 0.10, halfW * 1.12);
-    ctx.fillStyle = '#7E8690';
-    ctx.font = `600 ${Math.round(s * 0.10)}px ui-monospace, "SF Mono", monospace`;
-    ctx.fillText(dateText, -halfW * 0.84, halfH * 0.62, halfW * 1.12);
-    ctx.fillStyle = '#232830';
-    for (let i = 0; i < 6; i++) {
-      ctx.fillRect(halfW * 0.44 + i * s * 0.046, -halfH * 0.14, i % 2 === 0 ? s * 0.026 : s * 0.015, halfH * 0.85);
-    }
-  } else if (typeId === 'sparkles') {
-    halfW = s * 0.48;
-    halfH = s * 0.48;
-    const drawFourPoint = (cx, cy, r, col) => {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r);
-      ctx.quadraticCurveTo(cx + r * 0.14, cy - r * 0.14, cx + r, cy);
-      ctx.quadraticCurveTo(cx + r * 0.14, cy + r * 0.14, cx, cy + r);
-      ctx.quadraticCurveTo(cx - r * 0.14, cy + r * 0.14, cx - r, cy);
-      ctx.quadraticCurveTo(cx - r * 0.14, cy - r * 0.14, cx, cy - r);
-      ctx.closePath();
-      ctx.fill();
-    };
-    ctx.shadowColor = 'rgba(255, 210, 90, 0.55)';
-    ctx.shadowBlur = s * 0.08;
-    drawFourPoint(-s * 0.06, -s * 0.04, s * 0.36, color || '#FFE07D');
-    drawFourPoint(s * 0.28, -s * 0.26, s * 0.16, '#FFF7D6');
-    drawFourPoint(s * 0.26, s * 0.24, s * 0.19, color || '#F5B841');
-  } else if (typeId === 'crayon-heart') {
-    halfW = s * 0.46;
-    halfH = s * 0.44;
-    ctx.fillStyle = color || '#E55353';
-    ctx.strokeStyle = '#FFF5F2';
-    ctx.lineWidth = s * 0.036;
-    ctx.beginPath();
-    ctx.moveTo(0, s * 0.34);
-    ctx.bezierCurveTo(-s * 0.55, s * 0.02, -s * 0.46, -s * 0.46, 0, -s * 0.15);
-    ctx.bezierCurveTo(s * 0.46, -s * 0.46, s * 0.55, s * 0.02, 0, s * 0.34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (typeId === 'good-day') {
-    const ink = color && color !== '#FAF8F4' ? color : '#D46E24';
-    halfW = s * 0.46;
-    halfH = s * 0.46;
-    ctx.fillStyle = '#FAF2DF';
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = s * 0.04;
-    ctx.beginPath();
-    ctx.arc(0, 0, halfW, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-halfW, halfH);
+    ctx.lineTo(halfW, halfH);
     ctx.stroke();
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (customText) {
-      ctx.font = resolveStickerFont(fontId, 'modern', s * 0.16, 800);
-      ctx.fillText(customText, 0, 0, halfW * 1.5);
-    } else {
-      ctx.font = resolveStickerFont(fontId, 'modern', s * 0.17, 800);
-      ctx.fillText('GOOD', 0, -s * 0.10, halfW * 1.4);
-      ctx.fillText('DAY!', 0, s * 0.12, halfW * 1.4);
-    }
-  } else if (typeId === 'mini-cam') {
-    halfW = s * 0.56;
-    halfH = s * 0.40;
-    ctx.fillStyle = '#262930';
-    ctx.strokeStyle = '#F5F5F2';
-    ctx.lineWidth = s * 0.036;
-    roundRect(ctx, -halfW, -halfH * 0.78, halfW * 2, halfH * 1.72, s * 0.12);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#3B404B';
-    roundRect(ctx, -halfW * 0.36, -halfH, halfW * 0.72, halfH * 0.34, s * 0.06);
-    ctx.fill();
-    ctx.fillStyle = '#D8DDE6';
-    ctx.beginPath();
-    ctx.arc(0, s * 0.05, s * 0.24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#141A22';
-    ctx.beginPath();
-    ctx.arc(0, s * 0.05, s * 0.17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = color || '#E89B3C';
-    ctx.beginPath();
-    ctx.arc(halfW * 0.62, -halfH * 0.36, s * 0.06, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (typeId === 'smiley') {
-    halfW = s * 0.45;
-    halfH = s * 0.45;
-    ctx.fillStyle = color || '#F5C84C';
-    ctx.strokeStyle = '#241F16';
-    ctx.lineWidth = s * 0.04;
+    applyStickerFont(ctx, fontId, 'mono', s * 0.15, 600);
+    ctx.fillText(customText || 'PM 04:35', 0, s * 0.01, halfW * 1.85);
+  } else if (typeId === 'good-day') {
+    const ink = color || '#C9964B';
+    halfW = s * 0.44;
+    halfH = s * 0.44;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = s * 0.02;
     ctx.beginPath();
     ctx.arc(0, 0, halfW, 0, Math.PI * 2);
-    ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#241F16';
+    ctx.lineWidth = s * 0.01;
     ctx.beginPath();
-    ctx.ellipse(-s * 0.15, -s * 0.09, s * 0.05, s * 0.08, 0, 0, Math.PI * 2);
-    ctx.ellipse(s * 0.15, -s * 0.09, s * 0.05, s * 0.08, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(0, 0, halfW * 0.86, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    applyStickerFont(ctx, fontId, 'gallery', s * 0.135, 500);
+    ctx.fillText(customText || 'SLOW DAY', 0, 0, halfW * 1.5);
+  } else if (typeId === 'botanical-leaf') {
+    // Minimal fine-line eucalyptus / botanical sprig
+    const ink = color || '#FAF6EE';
+    halfW = s * 0.38;
+    halfH = s * 0.56;
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = `${ink}24`;
+    ctx.lineWidth = s * 0.022;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, s * 0.03, s * 0.22, 0.18 * Math.PI, 0.82 * Math.PI);
+    ctx.moveTo(-s * 0.04, halfH * 0.88);
+    ctx.quadraticCurveTo(-s * 0.08, 0, s * 0.06, -halfH * 0.85);
     ctx.stroke();
-  } else if (typeId === 'coffee') {
-    halfW = s * 0.46;
-    halfH = s * 0.46;
-    ctx.strokeStyle = '#6B4830';
+    const leaves = [
+      [-s * 0.03, s * 0.22, -0.7, 0.20],
+      [s * 0.02, s * 0.05, 0.65, 0.22],
+      [-s * 0.02, -s * 0.14, -0.65, 0.19],
+      [s * 0.04, -s * 0.28, 0.55, 0.17],
+      [s * 0.06, -s * 0.44, 0.1, 0.14],
+    ];
+    for (const [lx, ly, ang, len] of leaves) {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(s * len * 0.55, -s * len * 0.45, 0, -s * len);
+      ctx.quadraticCurveTo(-s * len * 0.55, -s * len * 0.45, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else if (typeId === 'crescent-star') {
+    // Delicate literary crescent moon + tiny 4-point star
+    const ink = color || '#E8C670';
+    halfW = s * 0.42;
+    halfH = s * 0.42;
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = `${ink}28`;
+    ctx.lineWidth = s * 0.024;
+    ctx.beginPath();
+    ctx.arc(-s * 0.04, 0, s * 0.30, 0.35 * Math.PI, 1.75 * Math.PI);
+    ctx.quadraticCurveTo(-s * 0.06, -s * 0.02, -s * 0.04 + Math.cos(0.35 * Math.PI) * s * 0.30, Math.sin(0.35 * Math.PI) * s * 0.30);
+    ctx.fill();
+    ctx.stroke();
+    // Small star beside crescent
+    ctx.fillStyle = ink;
+    const sx = s * 0.22; const sy = -s * 0.14; const sr = s * 0.11;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - sr);
+    ctx.quadraticCurveTo(sx + sr * 0.16, sy - sr * 0.16, sx + sr, sy);
+    ctx.quadraticCurveTo(sx + sr * 0.16, sy + sr * 0.16, sx, sy + sr);
+    ctx.quadraticCurveTo(sx - sr * 0.16, sy + sr * 0.16, sx - sr, sy);
+    ctx.quadraticCurveTo(sx - sr * 0.16, sy - sr * 0.16, sx, sy - sr);
+    ctx.closePath();
+    ctx.fill();
+  } else if (typeId === 'pour-over') {
+    // Fine-line minimalist Japanese kissaten pour-over coffee cup
+    const ink = color || '#FAF6EE';
+    halfW = s * 0.44;
+    halfH = s * 0.44;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = s * 0.024;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Delicate rising aroma lines
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.10, -s * 0.16);
+    ctx.quadraticCurveTo(-s * 0.15, -s * 0.27, -s * 0.07, -s * 0.36);
+    ctx.moveTo(s * 0.06, -s * 0.16);
+    ctx.quadraticCurveTo(s * 0.01, -s * 0.27, s * 0.09, -s * 0.36);
+    ctx.stroke();
+    // Minimal cup & saucer
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.26, -s * 0.06);
+    ctx.lineTo(-s * 0.20, s * 0.26);
+    ctx.lineTo(s * 0.18, s * 0.26);
+    ctx.lineTo(s * 0.24, -s * 0.06);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(s * 0.23, s * 0.09, s * 0.10, -Math.PI * 0.42, Math.PI * 0.42);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.34, s * 0.32);
+    ctx.lineTo(s * 0.34, s * 0.32);
+    ctx.stroke();
+  } else if (typeId === 'mini-cam') {
+    // Minimal fine-line Leica rangefinder silhouette
+    const ink = color || '#FAF6EE';
+    halfW = s * 0.56;
+    halfH = s * 0.36;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = s * 0.024;
+    roundRect(ctx, -halfW, -halfH * 0.72, halfW * 2, halfH * 1.52, s * 0.08);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-halfW, -halfH * 0.22);
+    ctx.lineTo(halfW, -halfH * 0.22);
+    ctx.stroke();
+    // Viewfinder window
+    ctx.strokeRect(-halfW * 0.76, -halfH * 0.56, s * 0.20, s * 0.12);
+    // Lens
+    ctx.beginPath();
+    ctx.arc(s * 0.06, s * 0.08, s * 0.20, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(s * 0.06, s * 0.08, s * 0.11, 0, Math.PI * 2);
+    ctx.stroke();
+    // Tiny shutter release
+    ctx.fillStyle = '#B84A39';
+    ctx.beginPath();
+    ctx.arc(halfW * 0.62, -halfH * 0.46, s * 0.045, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (typeId === 'frame-no') {
+    const ink = color || '#C9964B';
+    halfW = s * 0.54;
+    halfH = s * 0.18;
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(s * 0.17)}px ui-monospace, "SF Mono", monospace`;
+    ctx.fillText('▸ 36A   ISO 400', 0, 0);
+  } else if (typeId === 'pick-circle') {
+    // Authentic darkroom red grease-pencil circle
+    const ink = color || '#B84A39';
+    halfW = s * 0.48;
+    halfH = s * 0.42;
+    ctx.strokeStyle = ink;
     ctx.lineWidth = s * 0.04;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-s * 0.12, -s * 0.20);
-    ctx.quadraticCurveTo(-s * 0.18, -s * 0.32, -s * 0.08, -s * 0.40);
-    ctx.moveTo(s * 0.08, -s * 0.20);
-    ctx.quadraticCurveTo(s * 0.02, -s * 0.32, s * 0.12, -s * 0.40);
+    for (let i = 0; i <= 38; i++) {
+      const t = (i / 36) * Math.PI * 2 + 0.15;
+      const w = 1 + Math.sin(t * 3) * 0.045;
+      const px = Math.cos(t) * halfW * 0.9 * w;
+      const py = Math.sin(t) * halfH * 0.9 * w;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
     ctx.stroke();
-    ctx.fillStyle = '#F7F1E5';
-    roundRect(ctx, -s * 0.32, -s * 0.10, s * 0.56, s * 0.48, s * 0.10);
-    ctx.fill();
-    ctx.stroke();
+  } else if (typeId === 'tape-linen' || typeId === 'tape-sage') {
+    halfW = s * 0.72;
+    halfH = s * 0.20;
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = color || (typeId === 'tape-linen' ? '#CDBFA7' : '#8EA396');
     ctx.beginPath();
-    ctx.arc(s * 0.25, s * 0.12, s * 0.13, -Math.PI / 2, Math.PI / 2);
-    ctx.stroke();
-    ctx.fillStyle = '#8B5A3C';
-    ctx.fillRect(-s * 0.28, s * 0.06, s * 0.48, s * 0.14);
-  } else if (typeId === 'nice-shot') {
-    const label = customText || 'NICE SHOT!';
-    halfW = Math.max(s * 0.66, Math.min(s * 1.15, s * 0.25 + label.length * s * 0.052));
-    halfH = s * 0.30;
-    ctx.fillStyle = '#FAF8F4';
-    ctx.strokeStyle = '#202226';
-    ctx.lineWidth = s * 0.035;
-    roundRect(ctx, -halfW, -halfH, halfW * 2, halfH * 1.82, s * 0.14);
+    ctx.moveTo(-halfW, -halfH);
+    ctx.lineTo(halfW, -halfH);
+    ctx.lineTo(halfW - s * 0.06, -halfH * 0.2);
+    ctx.lineTo(halfW + s * 0.02, halfH * 0.3);
+    ctx.lineTo(halfW - s * 0.05, halfH);
+    ctx.lineTo(-halfW + s * 0.04, halfH);
+    ctx.lineTo(-halfW - s * 0.02, halfH * 0.15);
+    ctx.lineTo(-halfW + s * 0.05, -halfH * 0.35);
+    ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = color && color !== '#FAF8F4' ? color : '#202226';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = resolveStickerFont(fontId, 'modern', s * 0.165, 800);
-    ctx.fillText(label, 0, -s * 0.02, halfW * 1.75);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+    ctx.lineWidth = s * 0.015;
+    for (let x = -halfW; x < halfW; x += s * 0.12) {
+      ctx.beginPath();
+      ctx.moveTo(x, -halfH);
+      ctx.lineTo(x, halfH);
+      ctx.stroke();
+    }
+  } else if (typeId === 'sparkles') {
+    const ink = color || '#FAF6EE';
+    halfW = s * 0.44;
+    halfH = s * 0.44;
+    const drawFourPoint = (cx, cy, r) => {
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.quadraticCurveTo(cx + r * 0.11, cy - r * 0.11, cx + r, cy);
+      ctx.quadraticCurveTo(cx + r * 0.11, cy + r * 0.11, cx, cy + r);
+      ctx.quadraticCurveTo(cx - r * 0.11, cy + r * 0.11, cx - r, cy);
+      ctx.quadraticCurveTo(cx - r * 0.11, cy - r * 0.11, cx, cy - r);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawFourPoint(-s * 0.08, -s * 0.04, s * 0.30);
+    drawFourPoint(s * 0.24, -s * 0.22, s * 0.12);
+    drawFourPoint(s * 0.20, s * 0.22, s * 0.16);
   }
 
   ctx.restore();
@@ -409,23 +497,11 @@ export function renderStickers(ctx, width, height, stickers, selectedStickerId, 
 
     if (!isExport && st.id === selectedStickerId) {
       const pad = Math.max(6, size * 0.08);
-      ctx.strokeStyle = '#E89B3C';
-      ctx.lineWidth = Math.max(2, width * 0.003);
-      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#D89648';
+      ctx.lineWidth = Math.max(1.5, width * 0.0025);
+      ctx.setLineDash([5, 4]);
       ctx.strokeRect(-halfW - pad, -halfH - pad, (halfW + pad) * 2, (halfH + pad) * 2);
       ctx.setLineDash([]);
-      ctx.fillStyle = '#E89B3C';
-      const dotR = Math.max(4, width * 0.006);
-      [
-        [-halfW - pad, -halfH - pad],
-        [halfW + pad, -halfH - pad],
-        [-halfW - pad, halfH + pad],
-        [halfW + pad, halfH + pad],
-      ].forEach(([dx, dy]) => {
-        ctx.beginPath();
-        ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
-        ctx.fill();
-      });
     }
     ctx.restore();
 
