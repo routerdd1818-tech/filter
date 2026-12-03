@@ -24,6 +24,7 @@
           <span class="brand-word">KOMA</span>
         </span>
         <span class="telemetry-strip" aria-live="polite">
+          <span id="lcdFilmBadge" class="telemetry-badge">SO</span>
           <span id="lcdFilmText" class="telemetry-film">SORA 100</span>
           <span id="evMeter" class="telemetry-ev" hidden>
             <span class="telemetry-sep">·</span>
@@ -129,117 +130,83 @@
             <span class="vf-corner br"></span>
             <span class="vf-prism"></span>
           </div>
-          <p class="empty-telemetry">35MM FILM LAB · LOCAL GPU</p>
-          <h1 class="empty-title">裝入照片，直出底片色調</h1>
-          <p class="empty-desc">照片留在手機本地不傳雲端。支援 1～12 張自動調色、拼貼與整批輸出。</p>
+          <p class="empty-telemetry">READY · 35MM</p>
+          <h1 class="empty-title">選取照片開始調色</h1>
+          <p class="empty-desc">本機即時運算，原圖不上傳。可單張調色或一次選取多張排版。</p>
           <div class="empty-actions">
             <div class="empty-btn-row">
-              <button id="btnEmptyShoot" class="btn-solid-accent" type="button">直接拍照</button>
+              <button id="btnEmptyShoot" class="btn-solid-accent" type="button">拍攝照片</button>
               <button id="btnEmptyPick" class="btn-outline" type="button">相簿選圖</button>
             </div>
-            <button id="btnLoadSamples" class="btn-quiet" type="button">載入示範底片試色</button>
+            <button id="btnLoadSamples" class="btn-quiet" type="button">先看範例照片</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Minimalist Matte Camera Deck -->
+    <!-- Camera Back Control Deck (Fuji Film Sim + Q-Menu Knurled Dial) -->
     <section class="workbench" aria-label="相機控制機背">
-      <nav class="tab-bar" role="tablist" aria-label="模式撥盤">
-        <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="film" type="button">底片</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tune" type="button">撥盤</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="layout" type="button">拼貼</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="sticker" type="button">貼圖</button>
+      <nav class="tab-bar" role="tablist" aria-label="模式切換">
+        <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="film" type="button">模擬</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tune" type="button">機身</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="layout" type="button">版面</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="sticker" type="button">印記</button>
       </nav>
 
-      <!-- Tab 1: Film Magazine & Custom Built-in Presets / 3D LUT -->
+      <!-- Tab 1: Fujifilm-Style Brand & Film Simulation Selector -->
       <div class="tab-panel is-active" id="panel-film" role="tabpanel">
-        <div class="quick-controls">
+        <div id="brandStrip" class="brand-strip" role="tablist" aria-label="相機品牌分類"></div>
+        <div id="presetStrip" class="h-strip preset-strip" aria-label="膠片模擬與自訂色調"></div>
+        <div class="quick-controls film-foot-bar">
           <button id="btnAutoToggle" class="pill-toggle is-active" type="button" aria-pressed="true">
             <span class="led-pip" aria-hidden="true"></span>
-            自動 <span id="autoStatusText">開</span>
+            自動校色 <span id="autoStatusText" class="sr-only">開</span>
           </button>
           <div class="inline-slider">
-            <label for="sliderFilmStrength">濃度</label>
+            <label for="sliderFilmStrength">強度</label>
             <input id="sliderFilmStrength" type="range" min="0" max="100" value="85">
             <span id="valFilmStrength" class="mono-val">85</span>
           </div>
-          <button id="btnNewPreset" class="text-chip" type="button" title="新增或建立自訂底片設定檔">＋建檔</button>
-          <button id="btnImportPreset" class="text-chip" type="button" title="匯入 .json 底片檔或 .cube 3D LUT">匯入LUT</button>
+          <button id="btnNewPreset" class="text-chip" type="button" title="儲存或自訂色調">＋自訂</button>
+          <button id="btnImportPreset" class="text-chip" type="button" title="匯入 .json 色調或 .cube 3D LUT">LUT</button>
         </div>
-        <div id="presetStrip" class="h-strip preset-strip" aria-label="底片膠捲與自訂檔"></div>
       </div>
 
-      <!-- Tab 2: Camera Dials, Lens Blur, Light Leak & Date Stamp -->
+      <!-- Tab 2: Camera Q-Menu Grid + Tactile Knurled Dial -->
       <div class="tab-panel" id="panel-tune" role="tabpanel" hidden>
-        <div class="tune-scroll">
-          <div class="slider-grid">
-            <div class="slider-row">
-              <label for="sliderAutoStrength">自動校正</label>
-              <input id="sliderAutoStrength" type="range" min="0" max="100" value="75">
-              <span id="valAutoStrength" class="mono-val">75</span>
+        <div id="qMenuGrid" class="qmenu-grid" role="listbox" aria-label="機身參數選單"></div>
+
+        <div id="dialConsole" class="dial-console">
+          <div class="dial-head">
+            <div class="dial-head-left">
+              <span id="dialParamTitle" class="dial-param-title">曝光 EV</span>
+              <span id="dialReadout" class="dial-readout">0.0</span>
             </div>
-            <div class="slider-row">
-              <label for="sliderExposure">曝光 EV</label>
-              <input id="sliderExposure" type="range" min="-100" max="100" value="0">
-              <span id="valExposure" class="mono-val">0</span>
+            <div class="dial-submodes">
+              <div id="blurPicker" class="pill-group" hidden></div>
+              <div id="leakPicker" class="pill-group" hidden></div>
             </div>
-            <div class="slider-row">
-              <label for="sliderWarmth">色溫 WB</label>
-              <input id="sliderWarmth" type="range" min="-100" max="100" value="0">
-              <span id="valWarmth" class="mono-val">0</span>
-            </div>
-            <div class="slider-row">
-              <label for="sliderGrain">微粒</label>
-              <input id="sliderGrain" type="range" min="0" max="100" value="20">
-              <span id="valGrain" class="mono-val">20</span>
-            </div>
-            <div class="slider-row">
-              <label for="sliderVignette">暗角</label>
-              <input id="sliderVignette" type="range" min="0" max="100" value="18">
-              <span id="valVignette" class="mono-val">18</span>
-            </div>
-            <div class="slider-row">
-              <label for="sliderHalation">紅暈</label>
-              <input id="sliderHalation" type="range" min="0" max="100" value="0">
-              <span id="valHalation" class="mono-val">0</span>
-            </div>
+            <button id="btnDialZero" class="dial-zero-btn" type="button" title="此項歸零">歸零</button>
           </div>
 
-          <div class="tune-extra">
-            <div class="extra-group">
-              <span class="extra-label">虛化</span>
-              <div id="blurPicker" class="pill-group"></div>
-            </div>
-            <div id="blurStrengthRow" class="slider-row" hidden>
-              <label for="sliderBlurStrength">虛化強度</label>
-              <input id="sliderBlurStrength" type="range" min="0" max="100" value="40">
-              <span id="valBlurStrength" class="mono-val">40</span>
-            </div>
+          <div id="dialWheelWrap" class="dial-wheel-wrap">
+            <div class="dial-needle" aria-hidden="true"></div>
+            <div id="dialTicks" class="dial-ticks" aria-hidden="true"></div>
+            <input id="cameraDialRange" class="dial-range-overlay" type="range" min="-100" max="100" value="0" aria-label="相機參數轉盤">
+          </div>
 
-            <div class="extra-group">
-              <span class="extra-label">漏光</span>
-              <div id="leakPicker" class="pill-group"></div>
+          <div class="dial-foot">
+            <div class="extra-checks">
+              <label class="switch-label">
+                <input id="chkDateStamp" type="checkbox">
+                <span>日期戳</span>
+              </label>
+              <label class="switch-label">
+                <input id="chkDraftAutoSave" type="checkbox" checked>
+                <span>草稿暫存</span>
+              </label>
             </div>
-            <div id="leakStrengthRow" class="slider-row" hidden>
-              <label for="sliderLeakStrength">漏光強度</label>
-              <input id="sliderLeakStrength" type="range" min="0" max="100" value="55">
-              <span id="valLeakStrength" class="mono-val">55</span>
-            </div>
-
-            <div class="extra-group extra-between">
-              <div class="extra-checks">
-                <label class="switch-label">
-                  <input id="chkDateStamp" type="checkbox">
-                  <span>日期戳</span>
-                </label>
-                <label class="switch-label">
-                  <input id="chkDraftAutoSave" type="checkbox" checked>
-                  <span>草稿暫存</span>
-                </label>
-              </div>
-              <button id="btnResetTune" class="btn-text" type="button">重設</button>
-            </div>
+            <button id="btnResetTune" class="btn-text" type="button">全部重設</button>
           </div>
         </div>
       </div>
@@ -340,17 +307,17 @@
   <!-- Export Dialog -->
   <dialog id="exportDialog" class="modal-dialog">
     <div class="modal-head">
-      <h2 id="exportTitle">暗房沖印成品</h2>
-      <button id="btnCloseExport" class="top-action" type="button">關閉</button>
+      <h2 id="exportTitle">匯出成品</h2>
+      <button id="btnCloseExport" class="modal-close" type="button">關閉</button>
     </div>
     <div class="modal-body">
       <div id="exportModeRow" class="export-mode-row" hidden>
-        <button id="btnExportModeCollage" class="pill-btn is-active" type="button">目前拼貼成品</button>
-        <button id="btnExportModeBatch" class="pill-btn" type="button">整批單張同色</button>
+        <button id="btnExportModeCollage" class="pill-btn is-active" type="button">目前版面</button>
+        <button id="btnExportModeBatch" class="pill-btn" type="button">整批單張</button>
       </div>
       <div id="exportPreviewGrid" class="export-preview-grid"></div>
       <p id="exportMeta" class="export-meta"></p>
-      <p class="export-hint">iPhone 點「分享／存相簿」後選「儲存影像」即可存入相簿；也可長按圖片直接儲存。</p>
+      <p class="export-hint">iPhone 點「分享／存相簿」後選「儲存影像」，或長按圖片儲存。</p>
     </div>
     <div class="modal-foot">
       <button id="btnShareFiles" class="btn-solid-accent btn-lg" type="button">分享／存相簿</button>
@@ -362,28 +329,28 @@
   <dialog id="presetDialog" class="modal-dialog">
     <form id="presetForm" method="dialog">
       <div class="modal-head">
-        <h2 id="presetDialogTitle">新增底片設定檔</h2>
-        <button id="btnClosePreset" class="top-action" type="button">取消</button>
+        <h2 id="presetDialogTitle">自訂色調</h2>
+        <button id="btnClosePreset" class="modal-close" type="button">取消</button>
       </div>
       <div class="modal-body preset-form-body">
         <div class="field-row-2">
           <div>
-            <label class="field-label" for="cpName">底片名稱</label>
-            <input id="cpName" class="text-input" type="text" maxlength="20" placeholder="例如：晴空微富士" required>
+            <label class="field-label" for="cpName">名稱</label>
+            <input id="cpName" class="text-input" type="text" maxlength="20" placeholder="例如：東京陰天" required>
           </div>
           <div>
-            <label class="field-label" for="cpTag">風格標籤</label>
-            <input id="cpTag" class="text-input" type="text" maxlength="12" placeholder="自訂底片檔">
+            <label class="field-label" for="cpTag">備註</label>
+            <input id="cpTag" class="text-input" type="text" maxlength="12" placeholder="自訂色調">
           </div>
         </div>
 
         <label class="switch-label">
           <input id="cpIsBW" type="checkbox">
-          <span>黑白底片模式（Monochrome）</span>
+          <span>黑白模式（Monochrome）</span>
         </label>
 
         <details class="advanced-params" open>
-          <summary>進階底片色調參數（預設帶入目前調色）</summary>
+          <summary>色調參數（已帶入目前數值）</summary>
           <div class="cp-sliders">
             <div class="slider-row"><label for="cpExposure">曝光</label><input id="cpExposure" type="range" min="-60" max="60" value="0"><span id="vCpExposure" class="mono-val">0</span></div>
             <div class="slider-row"><label for="cpContrast">對比</label><input id="cpContrast" type="range" min="-40" max="50" value="0"><span id="vCpContrast" class="mono-val">0</span></div>
@@ -393,14 +360,14 @@
             <div class="slider-row"><label for="cpShadows">陰影</label><input id="cpShadows" type="range" min="-35" max="35" value="0"><span id="vCpShadows" class="mono-val">0</span></div>
             <div class="slider-row"><label for="cpBlackPoint">黑點</label><input id="cpBlackPoint" type="range" min="0" max="15" value="0"><span id="vCpBlackPoint" class="mono-val">0</span></div>
             <div class="slider-row"><label for="cpFade">褪色</label><input id="cpFade" type="range" min="0" max="18" value="0"><span id="vCpFade" class="mono-val">0</span></div>
-            <div class="slider-row"><label for="cpGrain">微粒</label><input id="cpGrain" type="range" min="0" max="100" value="18"><span id="vCpGrain" class="mono-val">18</span></div>
+            <div class="slider-row"><label for="cpGrain">顆粒</label><input id="cpGrain" type="range" min="0" max="100" value="18"><span id="vCpGrain" class="mono-val">18</span></div>
             <div class="slider-row"><label for="cpVignette">暗角</label><input id="cpVignette" type="range" min="0" max="100" value="18"><span id="vCpVignette" class="mono-val">18</span></div>
           </div>
         </details>
       </div>
       <div class="modal-foot">
         <button id="btnExportPresetJson" class="btn-outline btn-lg" type="button">匯出 JSON</button>
-        <button class="btn-solid-accent btn-lg" type="submit">儲存底片檔</button>
+        <button class="btn-solid-accent btn-lg" type="submit">儲存</button>
       </div>
     </form>
   </dialog>

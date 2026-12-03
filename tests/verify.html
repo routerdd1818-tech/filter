@@ -156,13 +156,14 @@
       const lutPx = lutOut.getContext('2d').getImageData(32, 32, 1, 1).data;
       assert('3D LUT trilinear GPU render shifts mid-gray accurately', lutPx[0] > lutPx[2] + 30, `RGB=(${lutPx[0]},${lutPx[1]},${lutPx[2]})`);
 
-      // 5. All 18 presets x 4 light leaks
+      // 5. All 30 presets (Fuji, Canon, Leica, CCD, Film) x 4 light leaks
       const baseCanvas = engine.renderToCanvas(samples[0].canvas, auto0, FILM_PRESETS[0], {
         autoEnabled: true, autoStrength: 0.75, filmStrength: 0.85, exposure: 0, warmth: 0,
         grain: 0, vignette: 0, halation: 0, leakMode: 0, leakStrength: 0, blurMode: 0, blurStrength: 0,
       }, { maxDim: 320 });
-      const basePx = baseCanvas.getContext('2d').getImageData(160, 120, 1, 1).data;
+      const basePatch = baseCanvas.getContext('2d').getImageData(40, 40, 180, 140).data;
       let nonZeroDiffs = 0;
+      const unchanged = [];
       for (const p of FILM_PRESETS) {
         for (const leak of LIGHT_LEAKS) {
           const out = engine.renderToCanvas(samples[0].canvas, auto0, p, {
@@ -171,12 +172,18 @@
             blurMode: 0, blurStrength: 0,
           }, { maxDim: 320 });
           if (leak.id === 0 && p.id !== 'original') {
-            const px = out.getContext('2d').getImageData(160, 120, 1, 1).data;
-            if (px[0] !== basePx[0] || px[1] !== basePx[1] || px[2] !== basePx[2]) nonZeroDiffs++;
+            const patch = out.getContext('2d').getImageData(40, 40, 180, 140).data;
+            let diffSum = 0;
+            for (let i = 0; i < patch.length; i += 64) {
+              diffSum += Math.abs(patch[i] - basePatch[i]) + Math.abs(patch[i + 1] - basePatch[i + 1]) + Math.abs(patch[i + 2] - basePatch[i + 2]);
+            }
+            if (diffSum > 20) nonZeroDiffs++;
+            else unchanged.push(p.id);
           }
         }
       }
-      assert('All 18 built-in presets x 4 light leaks render cleanly', FILM_PRESETS.length === 18 && nonZeroDiffs === 17, `${nonZeroDiffs}/17`);
+      const brandsOk = ['fuji', 'canon', 'leica', 'ccd', 'film'].every((b) => FILM_PRESETS.some((p) => p.brand === b));
+      assert('All 30 built-in presets (Fuji/Canon/Leica/CCD/Film) x 4 light leaks render cleanly', FILM_PRESETS.length === 30 && nonZeroDiffs === 29 && brandsOk, `${nonZeroDiffs}/29${unchanged.length ? ' unchanged=' + unchanged.join(',') : ''}`);
       assert('All 8 designed typographic font styles configured', FONT_STYLES.length === 8 && FONT_STYLES.every((f) => f.id && f.family && typeof f.spacing === 'string' && typeof f.weightMul === 'number'), `${FONT_STYLES.length}/8`);
 
       // 6. GPU 3-Mode Blur

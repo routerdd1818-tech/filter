@@ -1,4 +1,5 @@
 import {
+  PRESET_BRANDS,
   FILM_PRESETS,
   LIGHT_LEAKS,
   BLUR_MODES,
@@ -41,6 +42,8 @@ const engine = new FilmEngine();
 const state = {
   photos: [], // { source, width, height, autoParams, exif, gradedCache, gradeKey, palette, draftBlob }
   presetId: 'fuji-sora',
+  activeBrand: 'all',
+  activeDialParam: 'exposure',
   customPresets: [],
   lutPresets: [], // loaded from IndexedDB
   editingPresetId: null,
@@ -126,6 +129,7 @@ const el = {
   btnCompare: document.getElementById('btnCompare'),
   btnExport: document.getElementById('btnExport'),
 
+  lcdFilmBadge: document.getElementById('lcdFilmBadge'),
   lcdFilmText: document.getElementById('lcdFilmText'),
   evMeter: document.getElementById('evMeter'),
   evNeedle: document.getElementById('evNeedle'),
@@ -143,30 +147,19 @@ const el = {
   valFilmStrength: document.getElementById('valFilmStrength'),
   btnNewPreset: document.getElementById('btnNewPreset'),
   btnImportPreset: document.getElementById('btnImportPreset'),
+  brandStrip: document.getElementById('brandStrip'),
   presetStrip: document.getElementById('presetStrip'),
 
-  sliderAutoStrength: document.getElementById('sliderAutoStrength'),
-  valAutoStrength: document.getElementById('valAutoStrength'),
-  sliderExposure: document.getElementById('sliderExposure'),
-  valExposure: document.getElementById('valExposure'),
-  sliderWarmth: document.getElementById('sliderWarmth'),
-  valWarmth: document.getElementById('valWarmth'),
-  sliderGrain: document.getElementById('sliderGrain'),
-  valGrain: document.getElementById('valGrain'),
-  sliderVignette: document.getElementById('sliderVignette'),
-  valVignette: document.getElementById('valVignette'),
-  sliderHalation: document.getElementById('sliderHalation'),
-  valHalation: document.getElementById('valHalation'),
+  qMenuGrid: document.getElementById('qMenuGrid'),
+  dialParamTitle: document.getElementById('dialParamTitle'),
+  dialReadout: document.getElementById('dialReadout'),
+  btnDialZero: document.getElementById('btnDialZero'),
+  dialWheelWrap: document.getElementById('dialWheelWrap'),
+  dialTicks: document.getElementById('dialTicks'),
+  cameraDialRange: document.getElementById('cameraDialRange'),
 
   blurPicker: document.getElementById('blurPicker'),
-  blurStrengthRow: document.getElementById('blurStrengthRow'),
-  sliderBlurStrength: document.getElementById('sliderBlurStrength'),
-  valBlurStrength: document.getElementById('valBlurStrength'),
-
   leakPicker: document.getElementById('leakPicker'),
-  leakStrengthRow: document.getElementById('leakStrengthRow'),
-  sliderLeakStrength: document.getElementById('sliderLeakStrength'),
-  valLeakStrength: document.getElementById('valLeakStrength'),
   chkDateStamp: document.getElementById('chkDateStamp'),
   chkDraftAutoSave: document.getElementById('chkDraftAutoSave'),
   btnResetTune: document.getElementById('btnResetTune'),
@@ -659,6 +652,9 @@ function triggerShutterBlink() {
 
 function updateCameraTelemetry() {
   const preset = getActivePreset();
+  if (el.lcdFilmBadge) {
+    el.lcdFilmBadge.textContent = preset.isLut ? 'LUT' : (preset.badge || 'USR');
+  }
   if (el.lcdFilmText) {
     el.lcdFilmText.textContent = preset.shortName || preset.name;
   }
@@ -906,98 +902,142 @@ function syncStickerControls() {
 }
 
 // --- UI Builders ---
+function renderBrandStrip() {
+  if (!el.brandStrip) return;
+  el.brandStrip.innerHTML = '';
+  PRESET_BRANDS.forEach((b) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `brand-tab ${state.activeBrand === b.id ? 'is-active' : ''}`;
+    btn.dataset.brand = b.id;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(state.activeBrand === b.id));
+    let label = b.name;
+    if (b.id === 'custom') {
+      const n = state.lutPresets.length + state.customPresets.length;
+      if (n > 0) label = `${b.name} ${n}`;
+    }
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      state.activeBrand = b.id;
+      renderBrandStrip();
+      renderPresetStrip();
+      el.presetStrip.scrollLeft = 0;
+    });
+    el.brandStrip.appendChild(btn);
+  });
+}
+
 function renderPresetStrip() {
   el.presetStrip.innerHTML = '';
+  const brand = state.activeBrand;
+  const showCustom = brand === 'all' || brand === 'custom';
 
   // 1. Imported .cube 3D LUTs
-  state.lutPresets.forEach((p) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `preset-card ${state.presetId === p.id ? 'is-active' : ''}`;
-    card.dataset.presetId = p.id;
-    card.innerHTML = `
-      <div class="preset-swatch">${p.swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
-      <div class="preset-name">${escapeHtml(p.name)}</div>
-      <div class="preset-tag">3D LUT ${p.size}³</div>
-    `;
-    const actions = document.createElement('div');
-    actions.className = 'recipe-actions';
-    const delBtn = document.createElement('span');
-    delBtn.className = 'recipe-btn';
-    delBtn.textContent = '×';
-    delBtn.title = '刪除 3D LUT';
-    delBtn.addEventListener('click', async (ev) => {
-      ev.stopPropagation();
-      state.lutPresets = state.lutPresets.filter((item) => item.id !== p.id);
-      await deleteLut(p.id);
-      if (state.presetId === p.id) selectPreset('fuji-sora');
-      renderPresetStrip();
-      showToast(`已刪除 LUT「${p.name}」`);
-    });
-    actions.appendChild(delBtn);
-    card.appendChild(actions);
-    card.addEventListener('click', () => selectPreset(p.id));
-    el.presetStrip.appendChild(card);
-  });
-
-  // 2. User-created custom JSON presets
-  state.customPresets.forEach((p) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `preset-card ${state.presetId === p.id ? 'is-active' : ''}`;
-    card.dataset.presetId = p.id;
-    card.innerHTML = `
-      <div class="preset-swatch">${p.swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
-      <div class="preset-name">${escapeHtml(p.name)}</div>
-      <div class="preset-tag">${escapeHtml(p.tag || '自訂底片檔')}</div>
-    `;
-
-    const actions = document.createElement('div');
-    actions.className = 'recipe-actions';
-
-    const editBtn = document.createElement('span');
-    editBtn.className = 'recipe-btn';
-    editBtn.textContent = '✎';
-    editBtn.title = '編輯／匯出底片檔';
-    editBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      openPresetDialog(p);
+  if (showCustom) {
+    state.lutPresets.forEach((p) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `preset-card ${state.presetId === p.id ? 'is-active' : ''}`;
+      card.dataset.presetId = p.id;
+      card.innerHTML = `
+        <div class="preset-swatch">${p.swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
+        <div class="preset-top-row"><span class="sim-badge">LUT</span><span class="preset-tag">${p.size}³</span></div>
+        <div class="preset-name">${escapeHtml(p.name)}</div>
+      `;
+      const actions = document.createElement('div');
+      actions.className = 'recipe-actions';
+      const delBtn = document.createElement('span');
+      delBtn.className = 'recipe-btn';
+      delBtn.textContent = '×';
+      delBtn.title = '刪除 LUT';
+      delBtn.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        state.lutPresets = state.lutPresets.filter((item) => item.id !== p.id);
+        await deleteLut(p.id);
+        if (state.presetId === p.id) selectPreset('fuji-sora');
+        renderBrandStrip();
+        renderPresetStrip();
+        showToast(`已刪除「${p.name}」`);
+      });
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      card.addEventListener('click', () => selectPreset(p.id));
+      el.presetStrip.appendChild(card);
     });
 
-    const delBtn = document.createElement('span');
-    delBtn.className = 'recipe-btn';
-    delBtn.textContent = '×';
-    delBtn.title = '刪除底片檔';
-    delBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      state.customPresets = state.customPresets.filter((item) => item.id !== p.id);
-      if (state.presetId === p.id) selectPreset('fuji-sora');
-      saveCustomPresets();
-      renderPresetStrip();
-      showToast(`已刪除「${p.name}」`);
+    // 2. User-created custom JSON presets
+    state.customPresets.forEach((p) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `preset-card ${state.presetId === p.id ? 'is-active' : ''}`;
+      card.dataset.presetId = p.id;
+      card.innerHTML = `
+        <div class="preset-swatch">${p.swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
+        <div class="preset-top-row"><span class="sim-badge">USR</span><span class="preset-tag">${escapeHtml(p.tag || '自訂')}</span></div>
+        <div class="preset-name">${escapeHtml(p.name)}</div>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'recipe-actions';
+
+      const editBtn = document.createElement('span');
+      editBtn.className = 'recipe-btn';
+      editBtn.textContent = '✎';
+      editBtn.title = '編輯或匯出';
+      editBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openPresetDialog(p);
+      });
+
+      const delBtn = document.createElement('span');
+      delBtn.className = 'recipe-btn';
+      delBtn.textContent = '×';
+      delBtn.title = '刪除';
+      delBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        state.customPresets = state.customPresets.filter((item) => item.id !== p.id);
+        if (state.presetId === p.id) selectPreset('fuji-sora');
+        saveCustomPresets();
+        renderBrandStrip();
+        renderPresetStrip();
+        showToast(`已刪除「${p.name}」`);
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      card.addEventListener('click', () => selectPreset(p.id));
+      el.presetStrip.appendChild(card);
     });
+  }
 
-    actions.appendChild(editBtn);
-    actions.appendChild(delBtn);
-    card.appendChild(actions);
-    card.addEventListener('click', () => selectPreset(p.id));
-    el.presetStrip.appendChild(card);
-  });
-
-  // 3. Built-in 12 presets
-  FILM_PRESETS.forEach((p) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = `preset-card ${state.presetId === p.id ? 'is-active' : ''}`;
-    card.dataset.presetId = p.id;
-    card.innerHTML = `
-      <div class="preset-swatch">${p.swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
-      <div class="preset-name">${p.name}</div>
-      <div class="preset-tag">${p.tag}</div>
-    `;
-    card.addEventListener('click', () => selectPreset(p.id));
-    el.presetStrip.appendChild(card);
-  });
+  // 3. Built-in 30 camera & film presets filtered by brand
+  if (brand !== 'custom') {
+    const list = brand === 'all'
+      ? FILM_PRESETS
+      : FILM_PRESETS.filter((p) => p.brand === brand);
+    list.forEach((p) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `preset-card ${state.presetId === p.id ? 'is-active' : ''}`;
+      card.dataset.presetId = p.id;
+      card.innerHTML = `
+        <div class="preset-swatch">${p.swatches.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
+        <div class="preset-top-row"><span class="sim-badge">${p.badge || 'SIM'}</span><span class="preset-tag">${p.tag}</span></div>
+        <div class="preset-name">${p.name}</div>
+      `;
+      card.addEventListener('click', () => selectPreset(p.id));
+      el.presetStrip.appendChild(card);
+    });
+  } else if (state.lutPresets.length === 0 && state.customPresets.length === 0) {
+    const empty = document.createElement('button');
+    empty.type = 'button';
+    empty.className = 'preset-empty-card';
+    empty.textContent = '尚無自訂色調，點此建立或匯入 .cube';
+    empty.addEventListener('click', () => openPresetDialog(null));
+    el.presetStrip.appendChild(empty);
+  }
 }
 
 function selectPreset(id, recordHistory = true) {
@@ -1008,11 +1048,11 @@ function selectPreset(id, recordHistory = true) {
   state.tune.grain = preset.grain ?? 0.14;
   state.tune.vignette = preset.vignette ?? 0.16;
   state.tune.halation = preset.halation ?? 0;
+  state.tune.blurMode = preset.blurMode || 0;
+  state.tune.blurStrength = preset.blurStrength ?? 0.40;
   if (preset.isCustom) {
     state.tune.leakMode = preset.leakMode || 0;
     state.tune.leakStrength = preset.leakStrength ?? 0.55;
-    state.tune.blurMode = preset.blurMode || 0;
-    state.tune.blurStrength = preset.blurStrength ?? 0.40;
   }
   syncControlsFromState();
   renderPresetStrip();
@@ -1063,6 +1103,86 @@ function addSticker(typeId, opts = {}) {
   }
 }
 
+// --- Fujifilm Q-Menu + Tactile Knurled Dial ---
+const QMENU_PARAMS = [
+  { id: 'exposure', code: 'EV', label: '曝光', key: 'exposure', min: -100, max: 100, def: 0, format: (v) => `${v > 0 ? '+' : ''}${(v / 50).toFixed(1)}` },
+  { id: 'warmth', code: 'WB', label: '色溫', key: 'warmth', min: -100, max: 100, def: 0, format: (v) => `${v > 0 ? '+' : ''}${Math.round(v)}` },
+  { id: 'grain', code: 'GRAIN', label: '顆粒', key: 'grain', min: 0, max: 100, def: 14, format: (v) => String(Math.round(v)) },
+  { id: 'vignette', code: 'VIG', label: '暗角', key: 'vignette', min: 0, max: 100, def: 16, format: (v) => String(Math.round(v)) },
+  { id: 'halation', code: 'HALO', label: '紅暈', key: 'halation', min: 0, max: 100, def: 0, format: (v) => String(Math.round(v)) },
+  { id: 'autoStrength', code: 'AUTO', label: '校色', key: 'autoStrength', min: 0, max: 100, def: 75, format: (v) => String(Math.round(v)) },
+  { id: 'blur', code: 'BLUR', label: '柔焦', key: 'blurStrength', modeKey: 'blurMode', modes: BLUR_MODES, min: 0, max: 100, def: 40, format: (v, m) => (m === 0 ? '關' : `${BLUR_MODES[m]?.name || ''} ${Math.round(v)}`) },
+  { id: 'leak', code: 'LEAK', label: '漏光', key: 'leakStrength', modeKey: 'leakMode', modes: LIGHT_LEAKS, min: 0, max: 100, def: 55, format: (v, m) => (m === 0 ? '關' : `${LIGHT_LEAKS[m]?.name || ''} ${Math.round(v)}`) },
+];
+
+function getActiveDialParam() {
+  return QMENU_PARAMS.find((p) => p.id === state.activeDialParam) || QMENU_PARAMS[0];
+}
+
+function buildDialTicks() {
+  if (!el.dialTicks) return;
+  el.dialTicks.innerHTML = '';
+  const total = 41; // -20..+20 ticks
+  for (let i = 0; i < total; i++) {
+    const tick = document.createElement('span');
+    const isCenter = i === 20;
+    const isMajor = i % 5 === 0;
+    tick.className = `dial-tick${isCenter ? ' is-center' : isMajor ? ' is-major' : ''}`;
+    el.dialTicks.appendChild(tick);
+  }
+}
+
+function renderQMenuGrid() {
+  if (!el.qMenuGrid) return;
+  el.qMenuGrid.innerHTML = '';
+  QMENU_PARAMS.forEach((p) => {
+    const raw = Math.round((state.tune[p.key] || 0) * 100);
+    const modeVal = p.modeKey ? state.tune[p.modeKey] : null;
+    const isModified = p.modeKey ? modeVal > 0 : Math.abs(raw - p.def) > 1;
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = `qmenu-tile ${state.activeDialParam === p.id ? 'is-active' : ''} ${isModified ? 'is-modified' : ''}`;
+    tile.dataset.dialParam = p.id;
+    tile.setAttribute('role', 'option');
+    tile.setAttribute('aria-selected', String(state.activeDialParam === p.id));
+    tile.innerHTML = `
+      <span class="qmenu-code">${p.code}</span>
+      <span class="qmenu-val">${p.format(raw, modeVal)}</span>
+    `;
+    tile.addEventListener('click', () => {
+      state.activeDialParam = p.id;
+      renderQMenuGrid();
+      syncDialConsole();
+    });
+    el.qMenuGrid.appendChild(tile);
+  });
+}
+
+function syncDialConsole() {
+  const p = getActiveDialParam();
+  const raw = Math.round((state.tune[p.key] || 0) * 100);
+  const modeVal = p.modeKey ? state.tune[p.modeKey] : null;
+
+  if (el.dialParamTitle) el.dialParamTitle.textContent = `${p.label} ${p.code}`;
+  if (el.dialReadout) el.dialReadout.textContent = p.format(raw, modeVal);
+  if (el.blurPicker) el.blurPicker.hidden = p.id !== 'blur';
+  if (el.leakPicker) el.leakPicker.hidden = p.id !== 'leak';
+
+  if (el.cameraDialRange) {
+    el.cameraDialRange.min = String(p.min);
+    el.cameraDialRange.max = String(p.max);
+    const displayVal = p.modeKey && modeVal === 0 ? 0 : raw;
+    el.cameraDialRange.value = String(displayVal);
+
+    // Move precision ruler ticks smoothly under stationary center amber needle
+    const ratio = (displayVal - p.min) / Math.max(1, p.max - p.min); // 0..1
+    const offsetPx = (0.5 - ratio) * 180;
+    if (el.dialTicks) {
+      el.dialTicks.style.transform = `translateX(${offsetPx.toFixed(1)}px)`;
+    }
+  }
+}
+
 function renderBlurPicker() {
   el.blurPicker.innerHTML = '';
   BLUR_MODES.forEach((b) => {
@@ -1072,14 +1192,15 @@ function renderBlurPicker() {
     btn.textContent = b.name;
     btn.addEventListener('click', () => {
       state.tune.blurMode = b.id;
-      el.blurStrengthRow.hidden = b.id === 0;
+      if (b.id > 0 && state.tune.blurStrength < 0.05) state.tune.blurStrength = 0.40;
       renderBlurPicker();
+      renderQMenuGrid();
+      syncDialConsole();
       scheduleRender();
       pushHistory();
     });
     el.blurPicker.appendChild(btn);
   });
-  el.blurStrengthRow.hidden = state.tune.blurMode === 0;
 }
 
 function renderLeakPicker() {
@@ -1091,14 +1212,15 @@ function renderLeakPicker() {
     btn.textContent = l.name;
     btn.addEventListener('click', () => {
       state.tune.leakMode = l.id;
-      el.leakStrengthRow.hidden = l.id === 0;
+      if (l.id > 0 && state.tune.leakStrength < 0.05) state.tune.leakStrength = 0.55;
       renderLeakPicker();
+      renderQMenuGrid();
+      syncDialConsole();
       scheduleRender();
       pushHistory();
     });
     el.leakPicker.appendChild(btn);
   });
-  el.leakStrengthRow.hidden = state.tune.leakMode === 0;
 }
 
 function renderFontPicker() {
@@ -1291,23 +1413,14 @@ function syncControlsFromState() {
   el.btnAutoToggle.setAttribute('aria-pressed', String(t.autoEnabled));
   el.autoStatusText.textContent = t.autoEnabled ? '開' : '關';
 
-  const setRange = (input, label, val) => {
-    input.value = String(Math.round(val));
-    label.textContent = String(Math.round(val));
-  };
-  setRange(el.sliderFilmStrength, el.valFilmStrength, t.filmStrength * 100);
-  setRange(el.sliderAutoStrength, el.valAutoStrength, t.autoStrength * 100);
-  setRange(el.sliderExposure, el.valExposure, t.exposure * 100);
-  setRange(el.sliderWarmth, el.valWarmth, t.warmth * 100);
-  setRange(el.sliderGrain, el.valGrain, t.grain * 100);
-  setRange(el.sliderVignette, el.valVignette, t.vignette * 100);
-  setRange(el.sliderHalation, el.valHalation, t.halation * 100);
-  setRange(el.sliderBlurStrength, el.valBlurStrength, t.blurStrength * 100);
-  setRange(el.sliderLeakStrength, el.valLeakStrength, t.leakStrength * 100);
+  el.sliderFilmStrength.value = String(Math.round(t.filmStrength * 100));
+  el.valFilmStrength.textContent = String(Math.round(t.filmStrength * 100));
   el.chkDateStamp.checked = Boolean(t.dateStamp);
   el.chkDraftAutoSave.checked = Boolean(state.draftAutoSave);
   renderBlurPicker();
   renderLeakPicker();
+  renderQMenuGrid();
+  syncDialConsole();
 }
 
 // --- Custom Preset Studio & .cube 3D LUT Import ---
@@ -1968,14 +2081,53 @@ function bindEvents() {
     input.addEventListener('change', () => pushHistory());
   };
   bindSlider(el.sliderFilmStrength, el.valFilmStrength, 'filmStrength');
-  bindSlider(el.sliderAutoStrength, el.valAutoStrength, 'autoStrength');
-  bindSlider(el.sliderExposure, el.valExposure, 'exposure');
-  bindSlider(el.sliderWarmth, el.valWarmth, 'warmth');
-  bindSlider(el.sliderGrain, el.valGrain, 'grain');
-  bindSlider(el.sliderVignette, el.valVignette, 'vignette');
-  bindSlider(el.sliderHalation, el.valHalation, 'halation');
-  bindSlider(el.sliderBlurStrength, el.valBlurStrength, 'blurStrength');
-  bindSlider(el.sliderLeakStrength, el.valLeakStrength, 'leakStrength');
+
+  // Tactile Knurled Camera Dial interaction
+  el.cameraDialRange.addEventListener('input', () => {
+    const p = getActiveDialParam();
+    const raw = Number(el.cameraDialRange.value);
+    if (p.modeKey) {
+      if (raw === 0) {
+        state.tune[p.modeKey] = 0;
+      } else if (state.tune[p.modeKey] === 0) {
+        state.tune[p.modeKey] = 1;
+      }
+      if (p.id === 'blur') renderBlurPicker();
+      if (p.id === 'leak') renderLeakPicker();
+    }
+    state.tune[p.key] = raw * 0.01;
+    if (p.key === 'autoStrength') savePrefs();
+    renderQMenuGrid();
+    syncDialConsole();
+    scheduleRender();
+  });
+  el.cameraDialRange.addEventListener('change', () => pushHistory());
+
+  const resetActiveDialParam = () => {
+    const p = getActiveDialParam();
+    const preset = getActivePreset();
+    if (p.modeKey) {
+      state.tune[p.modeKey] = 0;
+      state.tune[p.key] = p.def * 0.01;
+      if (p.id === 'blur') renderBlurPicker();
+      if (p.id === 'leak') renderLeakPicker();
+    } else if (p.key === 'grain') {
+      state.tune.grain = preset.grain ?? 0.14;
+    } else if (p.key === 'vignette') {
+      state.tune.vignette = preset.vignette ?? 0.16;
+    } else if (p.key === 'halation') {
+      state.tune.halation = preset.halation ?? 0;
+    } else {
+      state.tune[p.key] = p.def * 0.01;
+    }
+    renderQMenuGrid();
+    syncDialConsole();
+    scheduleRender();
+    pushHistory();
+  };
+
+  el.btnDialZero.addEventListener('click', resetActiveDialParam);
+  el.dialWheelWrap.addEventListener('dblclick', resetActiveDialParam);
 
   el.chkDateStamp.addEventListener('change', () => {
     state.tune.dateStamp = el.chkDateStamp.checked;
@@ -2339,7 +2491,9 @@ async function init() {
   state.tune.vignette = initialPreset.vignette ?? 0.16;
   state.tune.halation = initialPreset.halation ?? 0;
 
+  buildDialTicks();
   syncControlsFromState();
+  renderBrandStrip();
   renderPresetStrip();
   renderTemplateStrip();
   renderStickerStrip();

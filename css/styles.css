@@ -157,9 +157,27 @@ select:focus-visible {
   text-overflow: ellipsis;
 }
 
-.telemetry-film {
-  color: var(--brass);
+.telemetry-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(235, 176, 90, 0.72);
+  background: rgba(235, 176, 90, 0.14);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brass);
+  line-height: 1;
+}
+
+.telemetry-film {
+  color: var(--ink-primary);
+  font-weight: 600;
 }
 
 .telemetry-ev {
@@ -605,7 +623,7 @@ select:focus-visible {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  height: clamp(216px, 30dvh, 266px);
+  height: clamp(232px, 31dvh, 274px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--bg-deck);
   border-top: 1px solid var(--line-subtle);
@@ -649,8 +667,8 @@ select:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 10px 14px 10px;
-  gap: 10px;
+  padding: 8px 12px 8px;
+  gap: 8px;
 }
 
 .tab-panel[hidden] {
@@ -772,20 +790,65 @@ input[type="range"]::-webkit-slider-thumb {
   display: none;
 }
 
-/* Clean Minimal 35mm Film Stock Cards */
+/* Fujifilm-Style Brand Filter Strip */
+.brand-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.brand-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.brand-tab {
+  flex: 0 0 auto;
+  height: 27px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: #181a1f;
+  border: 1px solid var(--line-subtle);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.brand-tab.is-active {
+  background: rgba(235, 176, 90, 0.16);
+  border-color: var(--brass);
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.film-foot-bar {
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+/* Fujifilm-Style Film Simulation Cards */
 .preset-card {
   position: relative;
-  flex: 0 0 88px;
+  flex: 0 0 98px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 0 0 8px;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   background: var(--bg-tile);
   border: 1px solid var(--line-subtle);
   overflow: hidden;
   text-align: left;
-  transition: border-color 120ms ease, background 120ms ease;
+  transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
+}
+
+.preset-card:active {
+  transform: scale(0.97);
 }
 
 .preset-card.is-active {
@@ -795,18 +858,51 @@ input[type="range"]::-webkit-slider-thumb {
 
 .preset-swatch {
   display: flex;
-  height: 6px;
+  height: 5px;
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .preset-swatch span {
   flex: 1;
 }
 
+.preset-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px;
+  margin-bottom: 5px;
+}
+
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #101216;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.preset-card.is-active .sim-badge {
+  border-color: var(--brass);
+  background: rgba(235, 176, 90, 0.18);
+  color: var(--brass);
+}
+
 .preset-name {
   padding: 0 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -815,52 +911,264 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .preset-tag {
-  padding: 2px 8px 0;
   font-size: 10px;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.preset-empty-card {
+  flex: 1 1 auto;
+  min-height: 76px;
+  padding: 12px 16px;
+  border-radius: 7px;
+  border: 1px dashed var(--line-mid);
+  background: #14161a;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  text-align: center;
+}
+
 .recipe-actions {
   position: absolute;
-  top: 8px;
+  top: 7px;
   right: 4px;
   display: flex;
   gap: 2px;
 }
 
 .recipe-btn {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  background: rgba(11, 12, 14, 0.78);
-  color: var(--ink-secondary);
-  font-size: 10px;
+  background: rgba(11, 12, 14, 0.85);
+  color: var(--ink-primary);
+  font-size: 10.5px;
   display: grid;
   place-items: center;
 }
 
-/* Tune Panel */
-.tune-scroll {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  padding-right: 4px;
+/* Camera Q-Menu Grid + Tactile Knurled Dial (Tab 2) */
+.qmenu-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.qmenu-tile {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 38px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: #181a20;
+  border: 1px solid var(--line-subtle);
+  transition: border-color 110ms ease, background-color 110ms ease;
+}
+
+.qmenu-tile.is-modified {
+  border-color: rgba(235, 176, 90, 0.36);
+}
+
+.qmenu-tile.is-active {
+  background: #231e17;
+  border-color: var(--brass);
+}
+
+.qmenu-code {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+  line-height: 1.1;
+}
+
+.qmenu-tile.is-active .qmenu-code {
+  color: var(--brass);
+}
+
+.qmenu-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.15;
+}
+
+.dial-console {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px 6px;
+  border-radius: 8px;
+  background: #0d0e11;
+  border: 1px solid var(--line-subtle);
+}
+
+.dial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.dial-head-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.dial-param-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.dial-readout {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brass);
+}
+
+.dial-submodes {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dial-submodes::-webkit-scrollbar {
+  display: none;
+}
+
+.dial-submodes .pill-group[hidden] {
+  display: none;
+}
+
+.dial-zero-btn {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-subtle);
+  background: #17191e;
+  color: var(--ink-secondary);
+  font-size: 11px;
+}
+
+.dial-zero-btn:active {
+  color: var(--ink-primary);
+  border-color: var(--line-mid);
+}
+
+/* Precision Tactile Knurled Camera Ruler Wheel */
+.dial-wheel-wrap {
+  position: relative;
+  height: 36px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #15171c 0%, #0e1014 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.dial-wheel-wrap::before,
+.dial-wheel-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.dial-wheel-wrap::before {
+  left: 0;
+  background: linear-gradient(90deg, #0f1115 0%, transparent 100%);
+}
+
+.dial-wheel-wrap::after {
+  right: 0;
+  background: linear-gradient(270deg, #0f1115 0%, transparent 100%);
+}
+
+.dial-needle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--brass);
+  border-radius: 2px;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 8px rgba(235, 176, 90, 0.55);
+}
+
+.dial-ticks {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  will-change: transform;
+  pointer-events: none;
 }
 
-.tune-scroll::-webkit-scrollbar {
-  width: 3px;
+.dial-tick {
+  width: 1px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.24);
+  flex: 0 0 auto;
 }
 
-.tune-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 3px;
+.dial-tick.is-major {
+  height: 17px;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.dial-tick.is-center {
+  width: 1.5px;
+  height: 22px;
+  background: var(--ink-primary);
+}
+
+.dial-range-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+  touch-action: pan-x;
+}
+
+.dial-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .slider-grid {
@@ -883,34 +1191,10 @@ input[type="range"]::-webkit-slider-thumb {
   white-space: nowrap;
 }
 
-.tune-extra {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding-top: 7px;
-  border-top: 1px solid var(--line-subtle);
-}
-
-.extra-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.extra-between {
-  justify-content: space-between;
-}
-
 .extra-checks {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-}
-
-.extra-label {
-  font-size: 11.5px;
-  color: var(--ink-muted);
 }
 
 .switch-label {
@@ -1208,6 +1492,16 @@ input[type="range"]::-webkit-slider-thumb {
   font-size: 14.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
+}
+
+.modal-close {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-mid);
+  background: #1c1f25;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .modal-body {
